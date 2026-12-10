@@ -75,8 +75,12 @@ Install steps will be added once the first working version is pushed.
 
 ## Team
 
-- Param (repository owner)
-- _Team members to be added_
+| Name | Enrolment No. |
+|---|---|
+| Devanshu Dadia | AU2310309 |
+| Dhwanan Rathod | AU2310041 |
+| Raghav Agarawal | AU2310089 |
+| Param Patel (repository owner) | AU2310303 |
 
 ## Disclaimer
 
