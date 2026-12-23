@@ -5,6 +5,39 @@ import { loadRegister, loadGstr2b } from "./agent.js";
 const fail = (error, where) => { if (error) throw new Error(`${where}: ${error.message || error}`); };
 const sourceKey = (v) => [v.gstin || "", v.number || "", v.date || ""].join("|").toUpperCase();
 
+// The invoice tables only accept amounts of zero or more, but a credit note reduces credit and is read as a negative amount.
+// It is stored as a positive amount labelled credit_note, with the signed values kept in metadata.
+export const storedAmounts = (v, metadata = {}) => (v.tax < 0 || v.taxable < 0
+  ? { taxable_value: Math.abs(v.taxable), tax_amount: Math.abs(v.tax),
+      metadata: { ...metadata, document_type: "credit_note", signed_taxable_value: v.taxable, signed_tax_amount: v.tax } }
+  : { taxable_value: v.taxable, tax_amount: v.tax, metadata });
+
+// Saves without ON CONFLICT, so it works whether or not the suppliers table has its unique (borrower_id, gstin) constraint
+// (supabase/add-suppliers-unique.sql). Returns every stored supplier of this borrower.
+export async function saveSuppliers(client, borrowerId, supplierRows) {
+  const read = async () => {
+    const { data, error } = await client.from("suppliers").select("id,gstin,supplier_name").eq("borrower_id", borrowerId);
+    fail(error, "Supplier lookup failed");
+    return data || [];
+  };
+  const stored = await read();
+  if (!supplierRows.length) return stored;
+  const known = new Map(stored.map((s) => [s.gstin, s]));
+  const added = supplierRows.filter((r) => !known.has(r.gstin));
+  if (added.length) {
+    const { error } = await client.from("suppliers").insert(added);
+    // 23505: another tab saved the same supplier first. The read below picks its row up.
+    if (error?.code !== "23505") fail(error, "Suppliers could not be saved");
+  }
+  for (const r of supplierRows) {
+    const old = known.get(r.gstin);
+    if (!old || old.supplier_name === r.supplier_name) continue;
+    const { error } = await client.from("suppliers").update({ supplier_name: r.supplier_name }).eq("id", old.id);
+    fail(error, "Supplier name could not be updated");
+  }
+  return added.length ? read() : stored;
+}
+
 export async function syncCaseToSupabase(prepared, rawFiles) {
   const client = await getClient();
   if (!client) throw new Error("Supabase is not configured. Check site/js/config.js.");
@@ -66,22 +99,17 @@ export async function syncCaseToSupabase(prepared, rawFiles) {
     if (!prev) suppliersByGstin.set(inv.gstin, { borrower_id: borrowerId, gstin: inv.gstin, supplier_name: inv.name || inv.gstin });
   }
   const supplierRows = [...suppliersByGstin.values()];
-  if (supplierRows.length) {
-    const { error } = await client.from("suppliers").upsert(supplierRows, { onConflict: "borrower_id,gstin" });
-    fail(error, "Suppliers could not be saved");
-  }
-  const { data: storedSuppliers, error: supplierReadError } = await client.from("suppliers").select("id,gstin").eq("borrower_id", borrowerId);
-  fail(supplierReadError, "Supplier lookup failed");
-  const supplierIds = new Map((storedSuppliers || []).map(s => [s.gstin, s.id]));
+  const storedSuppliers = await saveSuppliers(client, borrowerId, supplierRows);
+  const supplierIds = new Map(storedSuppliers.map(s => [s.gstin, s.id]));
 
   if (books.length) {
     const uniqueBooks = [...new Map(books.map(v => [sourceKey(v), v])).values()];
     const rows = uniqueBooks.map(v => ({
       borrower_id: borrowerId, supplier_id: supplierIds.get(v.gstin) || null,
-      invoice_no: v.number, invoice_date: v.date, taxable_value: v.taxable, tax_amount: v.tax,
+      invoice_no: v.number, invoice_date: v.date,
       supplier_name_snapshot: v.name, supplier_gstin: v.gstin, source_key: sourceKey(v),
       matching_status: "pending", source_file: rawFiles.register?.name || "invoice scan",
-      metadata: { imported_from: rawFiles.register?.name || "invoice scan" },
+      ...storedAmounts(v, { imported_from: rawFiles.register?.name || "invoice scan" }),
     }));
     const { error } = await client.from("invoices").upsert(rows, { onConflict: "borrower_id,source_key" });
     fail(error, "Purchase invoices could not be saved");
@@ -90,7 +118,7 @@ export async function syncCaseToSupabase(prepared, rawFiles) {
     const uniquePortal = [...new Map(portal.map(v => [sourceKey(v), v])).values()];
     const rows = uniquePortal.map(v => ({
       borrower_id: borrowerId, supplier_name: v.name, supplier_gstin: v.gstin,
-      invoice_no: v.number, invoice_date: v.date, taxable_value: v.taxable, tax_amount: v.tax,
+      invoice_no: v.number, invoice_date: v.date, ...storedAmounts(v),
       source_key: sourceKey(v), source_file: rawFiles.gstr2b?.name || "GSTR-2B JSON",
     }));
     const { error } = await client.from("gstr2b_invoices").upsert(rows, { onConflict: "borrower_id,source_key" });
@@ -135,7 +163,7 @@ export async function saveAnalysis(client, borrowerId, prepared, result, model =
       analysis_run_id: run.id, borrower_id: borrowerId,
       book_invoice_id: m.book ? (bookIds.get(sourceKey(m.book)) || null) : null,
       gstr2b_invoice_id: m.portal ? (portalIds.get(sourceKey(m.portal)) || null) : null,
-      classification: m.classification, itc_at_risk: Number(m.itcAtRisk || 0), reason: m.reason,
+      classification: m.classification, itc_at_risk: Math.max(0, Number(m.itcAtRisk || 0)), reason: m.reason,
     })).filter(m => m.book_invoice_id || m.gstr2b_invoice_id);
     if (matches.length) {
       const { error: matchError } = await client.from("invoice_matches").insert(matches);
