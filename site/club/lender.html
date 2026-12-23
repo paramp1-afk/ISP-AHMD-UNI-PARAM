@@ -7,38 +7,41 @@
 <meta name="description" content="Step through six synthetic borrowers the way a credit analyst would. Nothing leaves your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&amp;family=Geist:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&amp;family=Geist:wght@500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="club.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="module" src="club.js"></script>
 <script type="module" src="../js/auth.js"></script>
+<style>html.gated body{visibility:hidden}</style>
+<script>document.documentElement.classList.add('gated');setTimeout(function(){if(document.documentElement.classList.contains('gated'))location.replace('login.html?needed=1')},10000)</script>
+<script type="module" src="../js/gate.js"></script>
 </head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar is-scrolled"><div class="wrap">
-  <a class="mark" href="index.html"><span class="mark__box"><img src="../img/logo.svg" alt="" width="26" height="26"></span>ledgerlens</a>
+  <a class="mark" href="index.html"><span class="mark__box"><img src="../img/logo-animated.svg" alt="" width="26" height="26"></span>LedgerLens</a>
   <nav class="links" aria-label="Pages">
-    <a href="index.html#how">how it works</a><a href="index.html#proof">trust</a><a href="lender.html" aria-current="page">lender</a><a href="business.html">business</a>
-    <span class="who" data-who><a href="login.html">sign in</a></span>
-    <a class="btn" href="run.html">run it</a>
+    <a href="index.html#how">How it works</a><a href="index.html#proof">Trust</a><a href="lender.html" aria-current="page">Lender</a><a href="business.html">Business</a>
+    <span class="who" data-who><a href="login.html">Sign in</a></span>
+    <a class="btn" href="run.html">Run it</a>
   </nav>
 </div></header>
 
 <main id="main" class="page"><div class="wrap">
   <div class="page__head">
-    <h1 class="display">lender view</h1>
+    <h1 class="display">Lender view</h1>
     <p>Step through six synthetic borrowers the way a credit analyst would, from the red flags to the rated report.</p>
-    <div class="actions" style="margin-top:var(--s-5)"><a class="btn btn--solid" href="../../prototype/index.html">open full screen</a><a class="btn" href="business.html">business view</a><a class="btn" href="run.html">run it on your files</a></div>
+    <div class="actions" style="margin-top:var(--s-5)"><a class="btn btn--solid" href="../prototype/index.html">Open full screen</a><a class="btn" href="business.html">Business view</a><a class="btn" href="run.html">Run it on your files</a></div>
   </div>
-  <div class="note" role="note"><b>synthetic data</b><p>Every borrower and number here is made up. Never type real account details, GST numbers or bank data into this site.</p></div>
-  <div class="frame"><iframe src="../../prototype/index.html" title="LedgerLens lender prototype" loading="lazy"></iframe></div>
+  <div class="note" role="note"><b>Synthetic data</b><p>Every borrower and number here is made up. Never type real account details, GST numbers or bank data into this site.</p></div>
+  <div class="frame"><iframe src="../prototype/index.html" title="LedgerLens lender prototype" loading="lazy"></iframe></div>
 </div></main>
 
 <footer class="foot"><div class="wrap">
   <p>Student prototype, synthetic data, not advice. By Devanshu Dadia, Dhwanan Rathod, Raghav Agarawal and Param Patel.</p>
-  <ul><li><a href="../index.html">classic site</a></li><li><a href="../how.html">how it works</a></li><li><a href="../trust.html">trust</a></li><li><a href="https://github.com/paramp1-afk/ISP-AHMD-UNI-PARAM">source on GitHub</a></li></ul>
+  <ul><li><a href="../index.html">Classic site</a></li><li><a href="../how.html">How it works</a></li><li><a href="../trust.html">Trust</a></li><li><a href="https://github.com/paramp1-afk/ISP-AHMD-UNI-PARAM">Source on GitHub</a></li></ul>
 </div></footer>
 </body>
 </html>

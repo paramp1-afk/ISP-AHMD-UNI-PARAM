@@ -1,105 +1,62 @@
-// Sign in, create an account, reset a forgotten password, or set a new one (Supabase Auth).
+// Google-only authentication through Supabase Auth.
 import { configured, getClient } from "./auth.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
-// Read the link's hash now, before Supabase consumes it. A password-reset link lands here
-// with type=recovery; an expired or reused link lands with an error description.
-const hash = new URLSearchParams(location.hash.slice(1));
-const cameFromReset = hash.get("type") === "recovery";
-const linkError = hash.get("error_description");
-
-const $ = (id) => document.getElementById(id);
-const form = $("auth"), email = $("email"), password = $("password"), submit = $("submit");
-const help = $("help"), heading = document.querySelector("h1");
-const switchBtn = $("switch"), switchText = $("switch-text"), forgotBtn = $("forgot");
-
-const MODES = {
-  signin:  { title: "sign in", button: "sign in", email: true, password: true, pwLabel: "password", auto: "current-password", switchText: "No account yet?", switchLabel: "create one", forgot: true },
-  signup:  { title: "create an account", button: "create account", email: true, password: true, pwLabel: "password", auto: "new-password", switchText: "Already have one?", switchLabel: "sign in instead", forgot: false },
-  forgot:  { title: "reset your password", button: "send reset link", email: true, password: false, switchText: "Remembered it?", switchLabel: "sign in instead", forgot: false },
-  recover: { title: "choose a new password", button: "save new password", email: false, password: true, pwLabel: "new password", auto: "new-password", switchText: "", switchLabel: "", forgot: false },
+const button = document.getElementById("google-signin");
+const help = document.getElementById("help");
+const say = (message, error = false) => {
+  help.textContent = message;
+  help.classList.toggle("err", error);
 };
-let mode = "signin";
 
-const say = (text, isError = false) => { help.textContent = text; help.classList.toggle("err", isError); };
 
-function setMode(next) {
-  mode = next;
-  const m = MODES[mode];
-  heading.textContent = m.title;
-  submit.textContent = m.button;
-  $("email-field").hidden = !m.email;
-  email.required = m.email;
-  $("password-field").hidden = !m.password;
-  password.required = m.password;
-  if (m.password) { $("password-label").textContent = m.pwLabel; password.autocomplete = m.auto; }
-  switchText.textContent = m.switchText;
-  switchBtn.textContent = m.switchLabel;
-  switchBtn.parentElement.hidden = !m.switchLabel;
-  $("forgot-row").hidden = !m.forgot;
-  say("");
+const UNREACHABLE = "Can’t reach the sign-in service (supabase.co). Check your internet, turn off any VPN or content filter, or try another network such as a phone hotspot, then reload this page.";
+// "no" only when the request fails outright (DNS, blocked, offline). A slow answer is not treated as down.
+async function probe() {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/health`, { headers: { apikey: SUPABASE_ANON_KEY }, signal: AbortSignal.timeout(8000) });
+    return r.status < 500;
+  } catch (err) { return err?.name === "TimeoutError"; }
 }
+async function reachable() {
+  if (await probe()) return true;
+  await new Promise((r) => setTimeout(r, 1200)); // one retry, so a single hiccup never blocks sign-in
+  return probe();
+}
+
+const hash = new URLSearchParams(location.hash.slice(1));
+const query = new URLSearchParams(location.search);
+const authError = hash.get("error_description") || query.get("error_description") || query.get("error");
+if (authError) say(authError.replace(/\+/g, " "), true);
+
+if (query.get("needed") && !authError) say("Please sign in to open that page.");
 
 if (!configured) {
-  [email, password, submit, switchBtn, forgotBtn].forEach((el) => { el.disabled = true; });
-  say("Sign-in is not connected yet: the Supabase project URL and key still need to be added to js/config.js.");
-} else if (cameFromReset) {
-  setMode("recover");
-  password.focus();
-} else if (linkError) {
-  say(linkError.replace(/\+/g, " ") + ". Ask for a new link with \u201cforgot your password?\u201d.", true);
+  button.disabled = true;
+  say("Sign-in is not configured. Please contact the LedgerLens administrator.", true);
 }
 
-switchBtn.addEventListener("click", () => setMode(mode === "signin" ? "signup" : "signin"));
-forgotBtn.addEventListener("click", () => { setMode("forgot"); email.focus(); });
-
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
+button.addEventListener("click", async () => {
   if (!configured) return;
-  const m = MODES[mode];
-  if (m.email && !email.checkValidity()) {
-    email.setAttribute("aria-invalid", "true");
-    say("That email looks incomplete. Write it as name@example.com.", true); email.focus(); return;
-  }
-  email.removeAttribute("aria-invalid");
-  if (m.password && !password.checkValidity()) {
-    password.setAttribute("aria-invalid", "true");
-    say("The password needs at least 6 characters.", true); password.focus(); return;
-  }
-  password.removeAttribute("aria-invalid");
-
-  const client = await getClient();
-  if (!client) { say("Could not reach Supabase. Check your connection and try again.", true); return; }
-  submit.setAttribute("aria-busy", "true");
-  submit.disabled = true;
-  const here = new URL("login.html", location.href).href.split("#")[0];
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  say("Checking the sign-in service…");
   try {
-    if (mode === "signin") {
-      const { error } = await client.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
-      if (error) throw error;
-      say("Signed in. Taking you to the home page.");
-      location.href = "index.html";
-    } else if (mode === "signup") {
-      const { data, error } = await client.auth.signUp({ email: email.value.trim(), password: password.value, options: { emailRedirectTo: new URL("index.html", location.href).href } });
-      if (error) throw error;
-      say(data.session ? "Account created and signed in." : "Account created. Open the link in the email we sent you, then sign in.");
-    } else if (mode === "forgot") {
-      const { error } = await client.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: here });
-      if (error) throw error;
-      say("If that email has an account, a reset link is on its way. Open it on this device.");
-    } else if (mode === "recover") {
-      const { data } = await client.auth.getSession();
-      if (!data.session) throw new Error("This reset link has expired or was already used. Ask for a new one");
-      const { error } = await client.auth.updateUser({ password: password.value });
-      if (error) throw error;
-      password.value = "";
-      say("Password changed. You are signed in. Taking you to the home page.");
-      history.replaceState(null, "", here);
-      setTimeout(() => { location.href = "index.html"; }, 1200);
-    }
+    if (!(await reachable())) throw new Error(UNREACHABLE);
+    say("Redirecting to Google…");
+    const client = await getClient();
+    if (!client) throw new Error(UNREACHABLE);
+    const redirectTo = new URL("index.html", location.href).href;
+    const { error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo, queryParams: { prompt: "select_account" } },
+    });
+    if (error) throw error;
   } catch (err) {
-    say(err.message || "That did not work. Try again in a minute.", true);
-  } finally {
-    submit.removeAttribute("aria-busy");
-    submit.disabled = false;
+    say(err.message || "Google sign-in could not be started.", true);
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
   }
 });
+
+if (configured) reachable().then((ok) => { if (!ok) say(UNREACHABLE, true); });

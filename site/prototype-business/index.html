@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LedgerLens – ITC reconciliation (business side)</title>
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1F1F1F;--soft:#5E5E5E;--line:#D9D9D9;--bg:#F2F2F2;--panel:#FFFFFF;--dark:#2B2B2B;--tint:#F0F0F0;--warn:#8A5A00;--bad:#9B1C1C;--good:#1E6B3A}
+body{margin:0;font:16px/1.45 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:14px 48px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:22px}
+.logo{width:36px;height:36px;border-radius:4px;background:#C4C4C4}
+.steps{display:flex;gap:8px}
+.steps button{border:1.5px solid #555;background:#fff;border-radius:999px;padding:3px 14px;font-size:15px;cursor:pointer}
+.steps button[aria-current]{background:var(--dark);color:#fff;border-color:var(--dark)}
+.co{justify-self:end;color:var(--soft);font-size:15px;text-align:right}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;max-width:1640px;margin:0 auto;padding:44px 48px 80px}
+.notes{background:#EAEAEA;border-radius:4px;padding:20px 20px 24px;align-self:start;position:sticky;top:96px}
+.notes h4{margin:0 0 12px;font-size:16px}
+.notes ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.notes li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14.5px;color:#333}
+.n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#5A5A5A;color:#fff;font-size:12.5px;font-weight:700;flex:none}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:22px;flex-wrap:wrap}
+h1{font-size:36px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.sub{margin:0;color:var(--soft);font-size:18px}
+.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn{border:1.5px solid var(--dark);background:#fff;border-radius:3px;padding:12px 22px;font-weight:600;cursor:pointer;font-size:16px}
+.btn.dark{background:var(--dark);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.small{padding:6px 12px;font-size:14px}
+.link{background:none;border:none;padding:0;text-decoration:underline;cursor:pointer;color:inherit}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:24px 26px;margin-bottom:22px}
+.lbl{display:flex;align-items:center;gap:8px;text-transform:uppercase;font-size:13.5px;letter-spacing:.04em;color:#555;margin:0 0 16px;font-weight:600}
+.lbl .grow{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:26px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:4px;padding:18px 20px}
+.kpi.hi{border:2px solid var(--dark)}
+.kpi .k{color:var(--soft);font-size:15px}
+.kpi .v{font-size:32px;font-weight:700;margin:4px 0 2px}
+.kpi .s{color:var(--soft);font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1.5px solid #555;background:#fff;border-radius:999px;padding:4px 14px;font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--dark);color:#fff;border-color:var(--dark)}
+input[type=text],input[type=number],input[type=email],select,textarea{border:1.5px solid #BDBDBD;border-radius:3px;padding:11px 14px;background:#fff;width:100%}
+.search{max-width:420px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+.tbl{border:1px solid var(--line);border-radius:4px;overflow:hidden}
+th{background:#EDEDED;text-align:left;font-weight:600;padding:12px 16px;color:#333}
+td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#FAFAFA}
+td.num,th.num{text-align:right;white-space:nowrap}
+.small{font-size:13.5px;color:var(--soft)}
+.b{font-weight:600}
+.st{display:inline-block;border-radius:999px;padding:3px 12px;font-size:14px;background:var(--dark);color:#fff;white-space:nowrap}
+.st.out{background:#fff;color:var(--ink);border:1.5px solid #555}
+.tag{display:inline-block;border:1px dashed #777;border-radius:3px;padding:0 6px;font-size:12.5px;margin-top:4px;color:#333;background:#FAFAFA}
+.tag.warn{border-color:var(--warn);color:var(--warn)}
+.tag.bad{border-color:var(--bad);color:var(--bad)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14.5px;color:var(--soft)}
+.answer{background:var(--tint);border-radius:4px;padding:14px 16px;margin-bottom:14px;font-size:16.5px}
+.row{display:flex;gap:12px;align-items:center}
+.row > input{flex:1}
+.drop{border:1.5px dashed #9E9E9E;border-radius:4px;padding:26px 18px;text-align:center;display:grid;gap:8px;justify-items:center}
+.drop.over{background:#F7F7F7;border-color:#333}
+.drop .ic{width:28px;height:28px;background:#D0D0D0;border-radius:3px}
+.fstat{margin-top:12px;font-size:14.5px;color:var(--soft)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks li{display:grid;grid-template-columns:28px 1fr;gap:8px;font-size:15px}
+.ok{color:var(--good);font-weight:700}.wn{color:var(--warn);font-weight:700}.er{color:var(--bad);font-weight:700}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rules label{font-size:14px;color:var(--soft);display:grid;gap:6px}
+.pill-note{background:var(--tint);border-radius:4px;padding:12px 14px;font-size:14.5px;margin-top:16px}
+.decide{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.opt{border:1.5px solid #BDBDBD;border-radius:4px;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:20px 1fr;gap:8px;text-align:left;background:#fff}
+.opt[aria-checked=true]{border:2px solid var(--dark)}
+.opt .dot{width:16px;height:16px;border-radius:50%;border:1.5px solid #555;margin-top:3px}
+.opt[aria-checked=true] .dot{background:var(--dark);border-color:var(--dark)}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+.bar{height:22px;border-radius:2px;background:#E2E2E2}
+.bar.issue{background:#555}
+.bars .m{font-size:12.5px;color:var(--soft);text-align:center}
+.q{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:start}
+.queue{padding:0;overflow:hidden}
+.queue .qh{display:flex;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.qi{display:block;width:100%;text-align:left;background:#fff;border:none;border-bottom:1px solid var(--line);padding:14px 20px;cursor:pointer}
+.qi[aria-current]{background:#ECECEC}
+.qi .t{display:flex;justify-content:space-between;font-weight:600}
+.tones{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.tones button{border:1.5px solid var(--dark);background:#fff;border-radius:3px;padding:10px 20px;font-weight:600;cursor:pointer}
+.tones button[aria-pressed=true]{background:var(--dark);color:#fff}
+.mrow{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.mrow .k{color:var(--soft)}
+.body{white-space:pre-wrap;padding:16px 0;font-size:16.5px}
+textarea{min-height:280px}
+.why{background:var(--tint);border-radius:4px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:14.5px}
+.rep{padding:44px 54px}
+.rep-h{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--dark);padding-bottom:18px;margin-bottom:24px;gap:20px}
+.rep-h h2{margin:0;font-size:26px}
+.tot td{font-weight:700;border-top:2px solid var(--dark)}
+.k3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:26px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:24px}
+.cols2 ol{margin:0;padding-left:20px}
+.disc{font-size:13px;color:var(--soft);margin-top:24px}
+.err{background:#FBEAEA;border:1px solid #E7B9B9;border-radius:4px;padding:12px 14px;color:var(--bad);margin-top:12px}
+.warnbox{background:#FFF6E5;border:1px solid #E9CF9C;border-radius:4px;padding:12px 14px;color:#5C3D00;margin-top:12px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:4px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
+#toast.on{opacity:1}
+.sr{position:absolute;left:-9999px}
+@media (max-width:1150px){.wrap{grid-template-columns:1fr}.notes{position:static}.kpis{grid-template-columns:repeat(2,1fr)}.two,.q,.cols2,.k3,.rules,.decide{grid-template-columns:1fr}header.top{grid-template-columns:1fr;padding:12px 18px}.co{justify-self:start}.wrap{padding:24px 18px}}
+@media print{header.top,.notes,.no-print,#toast{display:none!important}.wrap{display:block;padding:0}.card{border:none}body{background:#fff}}
+</style>
+<style>html.gated body{visibility:hidden}</style>
+<script>document.documentElement.classList.add('gated');setTimeout(function(){if(document.documentElement.classList.contains('gated'))location.replace('../club/login.html?needed=1')},10000)</script>
+<script type="module" src="../js/gate.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span>LedgerLens</div>
+  <nav class="steps" aria-label="Steps">
+    <button data-go="upload">1 Upload</button>
+    <button data-go="reconcile">2 Reconcile</button>
+    <button data-go="suppliers">3 Suppliers</button>
+    <button data-go="report">4 Report</button>
+  </nav>
+  <div class="co" id="co">Company · GSTIN</div>
+</header>
+<div class="wrap">
+  <main id="main"></main>
+  <aside class="notes" id="notes" aria-label="Notes"></aside>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = n => (n < 0 ? "− ₹ " : "₹ ") + Math.round(Math.abs(n)).toLocaleString("en-IN");
+const lakh = n => "₹ " + (n / 1e5).toFixed(1) + " L";
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTHS_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const r2 = n => Math.round(n * 100) / 100;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 3200); }
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- GSTIN: the only identity of a supplier ---------- */
+const CH = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function gstCheckDigit(s14){ let sum = 0; for (let i = 0; i < 14; i++){ const p = CH.indexOf(s14[i]) * (i % 2 ? 2 : 1); sum += Math.floor(p / 36) + p % 36; } return CH[(36 - sum % 36) % 36]; }
+const mkGstin = (state, pan, entity = "1") => { const b = state + pan + entity + "Z"; return b + gstCheckDigit(b); };
+const GST_RE = /^(0[1-9]|[12][0-9]|3[0-8]|97|99)[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+function checkGstin(raw){
+  const g = String(raw || "").toUpperCase().replace(/[\s-]/g, "");
+  if (!g) return { g, ok:false, why:"missing" };
+  if (g.length !== 15) return { g, ok:false, why:"length" };
+  if (!GST_RE.test(g)) return { g, ok:false, why:"format" };
+  if (gstCheckDigit(g.slice(0, 14)) !== g[14]) return { g, ok:false, why:"checksum" };
+  return { g, ok:true };
+}
+const WHY = { missing:"no GSTIN in the books", length:"GSTIN is not 15 characters", format:"GSTIN is not in the right format", checksum:"GSTIN’s last character (check digit) is wrong" };
+const pan = g => (g || "").slice(2, 12);
+const nameKey = s => String(s || "").toLowerCase().replace(/\b(pvt|private|ltd|limited|llp|co|company|and)\b/g, "").replace(/[^a-z0-9]/g, "");
+
+/* ---------- invoice numbers ---------- */
+const normInv = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+function deepInv(s){
+  const t = String(s || "").toUpperCase().replace(/(?<![A-Z0-9])(?:20)?\d{2}\s*[-\/]\s*(?:20)?\d{2}(?=\D|$)/g, "-");
+  return (t.match(/[A-Z]+|\d+/g) || []).map(x => /^\d+$/.test(x) ? String(parseInt(x, 10)) : x).join("");
+}
+function lev(a, b){ const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let p = Array.from({length:n+1}, (_, j) => j); for (let i = 1; i <= m; i++){ const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j-1] + 1, p[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); p = c; } return p[n]; }
+const sim = (a, b) => (!a && !b) ? 1 : 1 - lev(a, b) / Math.max(a.length, b.length);
+
+/* ---------- dates & numbers ---------- */
+function parseDate(s){
+  s = String(s || "").trim(); let m;
+  if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/))) return Date.UTC(+m[3], +m[2] - 1, +m[1]);
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/))) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  return NaN;
+}
+const day = ms => isNaN(ms) ? "—" : String(new Date(ms).getUTCDate()).padStart(2, "0") + " " + MONTHS[new Date(ms).getUTCMonth()];
+const fullDate = ms => isNaN(ms) ? "—" : String(new Date(ms).getUTCDate()).padStart(2,"0") + "-" + String(new Date(ms).getUTCMonth()+1).padStart(2,"0") + "-" + new Date(ms).getUTCFullYear();
+function num(s){ if (typeof s === "number") return s; s = String(s ?? "").replace(/[₹,\s]/g, ""); let neg = false; if (/^\(.*\)$/.test(s)){ neg = true; s = s.slice(1, -1); } const v = parseFloat(s); return isNaN(v) ? NaN : (neg ? -v : v); }
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ","){ row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r"){ if (c === "\r" && text[i+1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f !== "" || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ""));
+}
+const csvCell = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+
+/* ---------- purchase register: column detection ---------- */
+const FIELDS = [
+  { key:"gstin",  label:"Supplier GSTIN", alias:["party gstin","supplier gstin","gstin","gstin/uin","gst no","gst number","gstin of supplier"] },
+  { key:"name",   label:"Supplier name",  alias:["party name","supplier name","party","supplier","name of supplier","name"] },
+  { key:"inv",    label:"Invoice number", alias:["bill no.","bill no","invoice no.","invoice no","invoice number","inv no","voucher no","doc no"] },
+  { key:"date",   label:"Invoice date",   alias:["bill dt","bill date","invoice date","inv date","date"] },
+  { key:"taxable",label:"Taxable value",  alias:["taxable value","taxable","assessable value","taxable amount"] },
+  { key:"igst",   label:"IGST",           alias:["igst","integrated tax"] },
+  { key:"cgst",   label:"CGST",           alias:["cgst","central tax"] },
+  { key:"sgst",   label:"SGST",           alias:["sgst","state tax","sgst/utgst"] },
+  { key:"tax",    label:"Total GST",      alias:["total tax","gst amount","tax amount","total gst"] },
+  { key:"value",  label:"Invoice value",  alias:["amt (incl.)","invoice value","total amount","total","amount"] },
+];
+function detectColumns(header){
+  const h = header.map(x => String(x).trim().toLowerCase());
+  const map = {}, used = new Set();
+  for (const f of FIELDS){ const i = h.findIndex((x, j) => !used.has(j) && f.alias.includes(x)); if (i >= 0){ map[f.key] = { i, conf:"High" }; used.add(i); } }
+  for (const f of FIELDS){ if (map[f.key]) continue; const i = h.findIndex((x, j) => !used.has(j) && f.alias.some(a => a.length > 3 && x.includes(a))); if (i >= 0){ map[f.key] = { i, conf:"Medium" }; used.add(i); } }
+  return map;
+}
+function parseRegister(text){
+  const rows = parseCSV(text.replace(/^﻿/, ""));
+  if (rows.length < 2) throw new Error("The purchase register is empty: it needs a header row and at least one invoice.");
+  const header = rows[0], map = detectColumns(header);
+  if (!map.gstin) throw new Error("No supplier GSTIN column found. LedgerLens matches suppliers by GSTIN only, never by name, so it cannot reconcile this file. Add a GSTIN column and upload again.");
+  if (!map.inv) throw new Error("No invoice number column found (looked for “Bill No.”, “Invoice No.” and similar).");
+  if (!map.taxable && !map.value) throw new Error("No taxable value or invoice value column found.");
+  const hasSplit = map.igst || map.cgst || map.sgst;
+  if (!hasSplit && !map.tax){ if (map.value && map.taxable) map.tax = { derived:true, conf:"Check" }; else throw new Error("No GST amount columns found (IGST, CGST, SGST or Total GST)."); }
+  const get = (r, k) => map[k] && map[k].i !== undefined ? r[map[k].i] : "";
+  const out = rows.slice(1).map((r, n) => {
+    const taxable = num(get(r, "taxable")), value = num(get(r, "value"));
+    let tax = hasSplit ? ["igst","cgst","sgst"].reduce((s, k) => s + (num(get(r, k)) || 0), 0) : (map.tax.derived ? value - taxable : num(get(r, "tax")));
+    return { line:n + 2, gstinRaw:String(get(r, "gstin")).trim(), name:String(get(r, "name") || "").trim(), inv:String(get(r, "inv")).trim(), ms:parseDate(get(r, "date")), taxable:isNaN(taxable) ? value - tax : taxable, tax:r2(tax || 0), value:isNaN(value) ? taxable + tax : value };
+  });
+  const preview = [];
+  for (const f of FIELDS){
+    const m = map[f.key]; if (!m) continue;
+    if (m.derived){ preview.push({ col:"(Amt − Taxable)", to:f.label, sample:inr(out[0].tax), conf:"Check" }); continue; }
+    preview.push({ col:header[m.i], to:f.label, sample:rows[1][m.i], conf:m.conf });
+  }
+  return { rows:out, preview };
+}
+
+/* ---------- GSTR-2B JSON ---------- */
+function parse2B(text){
+  let j; try { j = JSON.parse(text.replace(/^﻿/, "")); } catch { throw new Error("This is not valid JSON. Download GSTR-2B as JSON from the GST portal (Returns › GSTR-2B › Download JSON)."); }
+  const d = j.data || j, dd = d.docdata;
+  if (!dd) throw new Error("This JSON has no “docdata” section, so it does not look like a GSTR-2B file.");
+  const rows = [];
+  const row = (s, inum, dt, x, sign, kind) => { const tax = ["igst","cgst","sgst","cess"].reduce((a, k) => a + (num(x[k]) || 0), 0); rows.push({ gstin:String(s.ctin || "").toUpperCase(), name:String(s.trdnm || "").trim(), inv:String(inum || ""), ms:parseDate(dt), taxable:sign * (num(x.txval) || 0), tax:r2(sign * tax), value:sign * (num(x.val) || 0), kind }); };
+  (dd.b2b || []).forEach(s => (s.inv || []).forEach(i => row(s, i.inum, i.dt, i, 1, "Invoice")));
+  (dd.cdnr || []).forEach(s => (s.nt || []).forEach(n => row(s, n.ntnum, n.dt, n, n.typ === "D" ? 1 : -1, n.typ === "D" ? "Debit note" : "Credit note")));
+  return { gstin:String(d.gstin || "").toUpperCase(), period:String(d.rtnprd || ""), rows };
+}
+
+/* ---------- synthetic sample (no real firms) ---------- */
+let COMPANY = null; // set from the chosen demo (see DEMOS)
+const MASTER = {}; // GSTIN -> { email, hist:[5 previous months: "ok"|"late"|"gstin"|"mismatch"] }
+function sample(){
+  const rnd = mulberry32(20261130), books = [], twob = [];
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const split = (st, taxable, rate) => st === "24" ? { igst:0, cgst:r2(taxable * rate / 200), sgst:r2(taxable * rate / 200) } : { igst:r2(taxable * rate / 100), cgst:0, sgst:0 };
+  const sup = (name, st, p, ent, email, hist) => { const g = mkGstin(st, p, ent); MASTER[g] = { email, hist:hist || ["ok","ok","ok","ok","ok"] }; return { name, st, g }; };
+  const B = (s, inv, d, taxable, rate, name) => { const t = split(s.st, taxable, rate); books.push({ g:s.g, name:name || s.name, inv, d, taxable, ...t }); return t; };
+  const T = (s, inv, d, taxable, rate, name, g) => { const t = split(s.st, taxable, rate); twob.push({ g:g || s.g, name:name || s.name, inv, d, taxable, ...t }); };
+  const both = (s, inv, d, taxable, rate) => { B(s, inv, d, taxable, rate); T(s, inv, d, taxable, rate); };
+  const D = n => String(n).padStart(2, "0") + "-11-2026";
+  const regs = [
+    ["Ambica Steel Corp","24","AAGCA1029M"],["Bharat Plastics","24","AACFB2231L"],["Deccan Bearings","27","AADCD5512P"],
+    ["Excel Fasteners","24","AAEFE7781Q"],["Ganesh Paints","24","AAGFG3302R"],["Hindustan Wires","24","AAHCH9913S"],
+    ["Jay Ambe Transport","24","AAJFJ4420T"],["Kaveri Lubricants","29","AAKCK6658U"],["Laxmi Cartons","24","AALFL1187V"],
+    ["Narmada Chemicals","24","AANCN2209W"],["Om Sai Tools","24","AAOFO8834X"],["Rajdhani Motors","07","AARCR5546Y"],
+    ["Swastik Electricals","24","AASFS3371Z"],["Umiya Castings","24","AAUFU6612A"],
+  ].map(([n, st, p]) => sup(n, st, p, "1", "accounts@" + n.toLowerCase().replace(/[^a-z]/g, "") + ".example",
+      n === "Laxmi Cartons" ? ["ok","late","ok","late","late"] : n === "Om Sai Tools" ? ["ok","ok","late","ok","ok"] : null));
+  for (let k = 0; k < 352; k++){
+    const s = regs[k % regs.length], pre = s.name.split(" ").map(w => w[0]).join("");
+    const taxable = Math.round((6000 + rnd() * 52000) / 100) * 100, rate = pick([5,12,18,18,18,28]);
+    const inv = pre + "/" + (2100 + k), d = D(1 + Math.floor(rnd() * 28));
+    if (s.name === "Laxmi Cartons" && k % 5 === 0){ B(s, inv, d, taxable, rate); continue; }      // supplier filed late
+    if (s.name === "Om Sai Tools" && k % 7 === 0){ B(s, inv, d, taxable, rate); continue; }       // supplier filed late
+    if (k % 41 === 3){ B(s, inv, d, taxable, rate); T(s, inv, d, Math.round(taxable * 0.94), rate); continue; } // amount mismatch
+    both(s, inv, d, taxable, rate);
+  }
+  // a credit note, matched on both sides
+  const ganesh = regs[4]; const cn = split("24", -10000, 18);
+  books.push({ g:ganesh.g, name:ganesh.name, inv:"CN-12", d:D(18), taxable:-10000, ...cn });
+  twob.push({ g:ganesh.g, name:ganesh.name, inv:"CN-12", d:D(18), taxable:-10000, ...cn, note:true });
+  // duplicate entry in the books (same GSTIN, same invoice, booked twice)
+  const bp = regs[1]; both(bp, "BP/2207", D(9), 23000, 18); B(bp, "BP/2207", D(9), 23000, 18);
+
+  // ---- the stories from the wireframe ----
+  const shree   = sup("Shree Steel Traders","24","BBBBB1111B","1","accounts@shreesteel.example",["ok","mismatch","ok","ok","ok"]);
+  const shreeMum= sup("Shree Steel Traders","27","BBBPS2222Q","1","billing@shreesteelmumbai.example");             // same name, different firm
+  const patel   = sup("Patel Packaging","24","CCCCC2222C","1","accounts@patelpack.example",["ok","ok","late","late","late"]);
+  const guj1    = sup("Gujarat Chem Supplies","24","DDDDD3333D","1","accounts@gujchem.example",["ok","ok","gstin","ok","ok"]);
+  const guj2g   = mkGstin("24","DDDDD3333D","2");                                                                     // same PAN, second registration
+  const mehta   = sup("Mehta Logistics","24","EEEEE4444E","1","accounts@mehtalog.example");
+  const rathod  = sup("Rathod Electricals","24","FFFFF5555F","1","accounts@rathodelec.example");
+  const agarwal = sup("Agarwal Hardware","24","GGGGG6666G","1","",["late","ok","ok","late","late"]);                  // no email on file
+  const kiran   = sup("Kiran Polymers","24","HHHHH7777H","1","accounts@kiranpoly.example",["late","ok","late","ok","late"]);
+  const sai     = sup("Sai Enterprises","24","ABCDE1234F","1","accounts@saient.example");
+  const krishnaA= sup("Krishna Traders","24","KKKKK8888K","1","accounts@krishnatraders.example");
+  const krishnaB= sup("Krishna Traders","24","LLLLL9999L","1","");
+
+  B(shree, "INV/24-25/0871", D(4), 100000, 18); T(shree, "INV-871", D(5), 90000, 18);
+  both(shreeMum, "SST/1190", D(8), 54000, 18);
+  B(patel, "PP-1139", D(3), 55000, 18); B(patel, "PP-1140", D(6), 42000, 18); B(patel, "PP-1141", D(9), 38000, 18); B(patel, "PP-1142", D(11), 57500, 12);
+  B(guj1, "GCS/553", D(15), 200000, 18); T({ ...guj1, g:guj2g }, "GCS/553", D(15), 200000, 18);
+  T(mehta, "ML-0098", D(20), 15000, 18);
+  B(rathod, "RE/24/310", D(22), 40000, 18, "Rathod Elec."); T(rathod, "RE/24/0310", D(22), 40000, 18, "RATHOD ELECTRICALS PVT LTD");
+  B(agarwal, "AH-7781", D(27), 25000, 18);
+  B(kiran, "KP/0412", D(7), 50000, 18); B(kiran, "KP/0418", D(13), 40000, 18); B(kiran, "KP/0425", D(19), 55000, 12);
+  const saiWrong = sai.g.slice(0, 14) + (sai.g[14] === "9" ? "8" : "9");                                              // typo in the check digit
+  books.push({ g:saiWrong, name:sai.name, inv:"SE/442", d:D(12), taxable:30000, ...split("24", 30000, 18) }); T(sai, "SE/442", D(12), 30000, 18);
+  B(krishnaA, "KT-77", D(16), 20000, 18); T(krishnaB, "KT-77", D(16), 20000, 18);                                    // same name + same invoice no, different PAN
+
+  return toFiles(DEMOS.shah.company, books, twob);
+}
+
+
+
+/* files exactly as a user would upload them */
+function toFiles(company, books, twob){
+  const csv = ["Party GSTIN,Party Name,Bill No.,Bill Dt,Taxable Value,IGST,CGST,SGST,Amt (incl.)"]
+    .concat(books.map(b => [b.g, b.name, b.inv, b.d, b.taxable, b.igst, b.cgst, b.sgst, r2(b.taxable + b.igst + b.cgst + b.sgst)].map(csvCell).join(","))).join("\n");
+  const groups = {};
+  for (const t of twob){ const s = groups[t.g] = groups[t.g] || { ctin:t.g, trdnm:t.name, inv:[], nt:[] };
+    const val = r2(Math.abs(t.taxable) + Math.abs(t.igst + t.cgst + t.sgst));
+    if (t.note) s.nt.push({ ntnum:t.inv, typ:"C", dt:t.d, val, txval:Math.abs(t.taxable), igst:Math.abs(t.igst), cgst:Math.abs(t.cgst), sgst:Math.abs(t.sgst), cess:0 });
+    else s.inv.push({ inum:t.inv, dt:t.d, val, txval:t.taxable, igst:t.igst, cgst:t.cgst, sgst:t.sgst, cess:0, itcavl:"Y" }); }
+  const g2 = Object.values(groups);
+  const json = JSON.stringify({ data:{ gstin:company.gstin, rtnprd:"112026", gendt:"14-12-2026",
+    docdata:{ b2b:g2.filter(s => s.inv.length).map(({nt, ...s}) => s), cdnr:g2.filter(s => s.nt.length).map(({inv, ...s}) => s) } } }, null, 1);
+  return { csv, json };
+}
+
+/* shared helpers for the smaller demos */
+function builder(seed){
+  const rnd = mulberry32(seed), books = [], twob = [];
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const split = (st, taxable, rate) => st === "24" ? { igst:0, cgst:r2(taxable * rate / 200), sgst:r2(taxable * rate / 200) } : { igst:r2(taxable * rate / 100), cgst:0, sgst:0 };
+  const sup = (name, st, p, email, hist, ent = "1") => { const g = mkGstin(st, p, ent); MASTER[g] = { email, hist:hist || ["ok","ok","ok","ok","ok"] }; return { name, st, g }; };
+  const B = (s, inv, d, taxable, rate, name) => { books.push({ g:s.g, name:name || s.name, inv, d, taxable, ...split(s.st, taxable, rate) }); };
+  const T = (s, inv, d, taxable, rate, name, g) => { twob.push({ g:g || s.g, name:name || s.name, inv, d, taxable, ...split(s.st, taxable, rate) }); };
+  const both = (s, inv, d, taxable, rate) => { B(s, inv, d, taxable, rate); T(s, inv, d, taxable, rate); };
+  const D = n => String(n).padStart(2, "0") + "-11-2026";
+  const amount = () => Math.round((8000 + rnd() * 52000) / 100) * 100;
+  return { rnd, pick, split, sup, B, T, both, D, amount, books, twob };
+}
+
+/* Demo 1: a calm month. 42 invoices, nearly all matched: two late from one supplier,
+   one amount short by 5%, one credit note. */
+function demoClean(){
+  const { sup, B, T, both, D, amount, pick, split, books, twob } = builder(20261101);
+  const regs = [
+    sup("Sarvoday Yarns","24","AAFCS1201K","accounts@sarvodayyarns.example"),
+    sup("Kalindi Dyes","24","AAGFK3302L","accounts@kalindidyes.example"),
+    sup("Arihant Packaging","24","AAHFA4403M","accounts@arihantpack.example"),
+    sup("Mahavir Transport","24","AAJFM5504N","accounts@mahavirtransport.example"),
+    sup("Vimal Threads","24","AAKFV6605P","accounts@vimalthreads.example",["ok","ok","late","ok","ok"]),
+    sup("Sunrise Electricals","24","AALFS7706Q","accounts@sunriseelec.example"),
+    sup("Konkan Fibres","27","AAMCK8807R","billing@konkanfibres.example"),
+  ];
+  let lateLeft = 2, shortDone = false;
+  for (let n = 0; n < 41; n++){
+    const s = regs[n % regs.length], pre = s.name.split(" ").map(w => w[0]).join("");
+    const inv = pre + "/" + (510 + n), d = D(1 + (n * 7) % 28), taxable = amount(), rate = pick([5,12,18,18]);
+    if (s.name === "Vimal Threads" && n > 20 && lateLeft){ lateLeft--; B(s, inv, d, taxable, rate); continue; }   // supplier files late
+    if (s.name === "Kalindi Dyes" && n > 10 && !shortDone){ shortDone = true; B(s, inv, d, taxable, rate); T(s, inv, d, Math.round(taxable * 0.95), rate); continue; } // 5% short
+    both(s, inv, d, taxable, rate);
+  }
+  const cn = split("24", -6000, 12);                                                                     // credit note, on both sides
+  books.push({ g:regs[0].g, name:regs[0].name, inv:"SY-CN-04", d:D(20), taxable:-6000, ...cn });
+  twob.push({ g:regs[0].g, name:regs[0].name, inv:"SY-CN-04", d:D(20), taxable:-6000, ...cn, note:true });
+  return toFiles(DEMOS.clean.company, books, twob);
+}
+
+/* Demo 2: the GSTIN traps. A short month built around suppliers that names alone would mix up. */
+function demoTrap(){
+  const k = builder(20261102), { sup, B, T, both, D, amount, pick, split, books, twob } = k;
+  const fill = [
+    sup("Saurashtra Spices","24","AANFS1301A","accounts@saurashtraspices.example"),
+    sup("Nandini Grains","24","AAPFN2402B","accounts@nandinigrains.example"),
+    sup("Girnar Packaging","24","AAQFG3503C","accounts@girnarpack.example"),
+    sup("Vatsal Cold Storage","24","AARFV4604D","accounts@vatsalcold.example"),
+  ];
+  for (let n = 0; n < 18; n++){
+    const s = fill[n % fill.length], pre = s.name.split(" ").map(w => w[0]).join("");
+    both(s, pre + "/" + (730 + n), D(1 + (n * 5) % 28), amount(), pick([5,12,18]));
+  }
+  // 1. Two different firms, both called Krishna Traders. Our books put KT-101 under the first;
+  //    the second firm filed an invoice with the same number. Different PAN, so never matched.
+  const krishnaA = sup("Krishna Traders","24","KRSPK1111A","accounts@krishnatraders.example");
+  const krishnaB = sup("Krishna Traders","24","KRTPK2222B","");
+  B(krishnaA, "KT-101", D(6), 60000, 18); T(krishnaB, "KT-101", D(6), 60000, 18);
+  // 2. Two firms called Shree Steel Traders, one in Ahmedabad, one in Mumbai. Each matches its own invoice.
+  const shreeA = sup("Shree Steel Traders","24","SSTPA3333C","accounts@shreesteelahd.example");
+  const shreeM = sup("Shree Steel Traders","27","SSTPM4444D","billing@shreesteelmum.example");
+  both(shreeA, "SST/2201", D(9), 84000, 18); both(shreeM, "SSTM/118", D(11), 47000, 18);
+  // 3. One company, two registrations (same PAN): the invoice was filed under its Maharashtra GSTIN.
+  const mehulG = sup("Mehul Oils","24","MHLPO5555E","accounts@mehuloils.example",["ok","gstin","ok","ok","ok"]);
+  const mehulM = mkGstin("27","MHLPO5555E","1");
+  B(mehulG, "MO/3390", D(14), 150000, 5); T({ ...mehulG, st:"27" }, "MO/3390", D(14), 150000, 5, null, mehulM);
+  // 4. A typo in the GSTIN's last character in our own books.
+  const saiF = sup("Sai Flour Mills","24","SFMPS6666F","accounts@saiflour.example");
+  const typo = saiF.g.slice(0, 14) + (saiF.g[14] === "9" ? "8" : "9");
+  books.push({ g:typo, name:saiF.name, inv:"SFM/0921", d:D(17), taxable:36000, ...split("24", 36000, 5) }); T(saiF, "SFM/0921", D(17), 36000, 5);
+  // 5. Same GSTIN, the name written two ways. Still one supplier.
+  const patel = sup("Patel Agro","24","PTLPA7777G","accounts@patelagro.example");
+  B(patel, "PA-56", D(21), 52000, 12, "Patel Agro"); T(patel, "PA-56", D(21), 52000, 12, "PATEL AGRO INDUSTRIES LLP");
+  // 6. The same invoice booked twice.
+  B(fill[1], "NG/0750", D(24), 28000, 5); T(fill[1], "NG/0750", D(24), 28000, 5); B(fill[1], "NG/0750", D(24), 28000, 5);
+  return toFiles(DEMOS.trap.company, books, twob);
+}
+
+/* Demo 3: a repeat late filer. About 90 invoices; one supplier has been late five months running,
+   several amounts are short, and some credit is in 2B that the books never recorded. */
+function demoLate(){
+  const { sup, B, T, both, D, amount, pick, split, books, twob } = builder(20261103);
+  const regs = [
+    sup("Kutch Alloys","24","AAGFK4101B","accounts@kutchalloys.example"),
+    sup("Morbi Ceramics Supply","24","AAHFM5202C","accounts@morbiceramics.example"),
+    sup("Bhuj Fabricators","24","AAJFB6303D","accounts@bhujfab.example"),
+    sup("Anjar Tools","24","AAKFA7404E","accounts@anjartools.example",["late","late","late","late","late"]),
+    sup("Gandhidham Logistics","24","AALFG8505F","accounts@gdhlogistics.example"),
+    sup("Mundra Marine Parts","24","AAMFM9606G","accounts@mundramarine.example",["ok","late","ok","ok","ok"]),
+    sup("Pune Precision Gauges","27","AANCP1707H","billing@puneprecision.example"),
+    sup("Chennai Bearings","33","AAPCC2808J","billing@chennaibearings.example"),
+  ];
+  let short = 0;
+  for (let n = 0; n < 86; n++){
+    const s = regs[n % regs.length], pre = s.name.split(" ").map(w => w[0]).join("");
+    const inv = pre + "/" + (1300 + n), d = D(1 + (n * 3) % 28), taxable = amount(), rate = pick([5,12,18,18,18,28]);
+    if (s.name === "Anjar Tools" && n % 2 === 1){ B(s, inv, d, taxable, rate); continue; }                // late again, as every month
+    if (s.name === "Mundra Marine Parts" && n % 12 === 5){ B(s, inv, d, taxable, rate); continue; }
+    if (n % 17 === 4 && short < 5){ short++; B(s, inv, d, taxable, rate); T(s, inv, d, Math.round(taxable * 0.92), rate); continue; } // 8% short
+    both(s, inv, d, taxable, rate);
+  }
+  // credit the supplier filed for us that our books never recorded
+  T(regs[0], "KA/9901", D(10), 38000, 18); T(regs[2], "BF/9902", D(19), 26500, 12); T(regs[6], "PPG/9903", D(23), 44000, 18);
+  return toFiles(DEMOS.late.company, books, twob);
+}
+
+/* Demo 4: an interstate buyer. Mostly IGST, two credit notes, a duplicate, a GSTIN typo,
+   a supplier with no email, and credit in 2B the books never recorded. */
+function demoInterstate(){
+  const { sup, B, T, both, D, amount, pick, split, books, twob } = builder(20261104);
+  const regs = [
+    sup("Pune Auto Forgings","27","AAQCP3101K","billing@puneforgings.example"),
+    sup("Chennai Gaskets","33","AARCC4202L","billing@chennaigaskets.example"),
+    sup("Bengaluru Fasteners","29","AASCB5303M","billing@blrfasteners.example"),
+    sup("Ludhiana Castings","03","AATCL6404N","billing@ludhianacastings.example"),
+    sup("Rajkot Bearings","24","AAUFR7505P","accounts@rajkotbearings.example"),
+    sup("Jamnagar Brass Parts","24","AAVFJ8606Q","accounts@jamnagarbrass.example"),
+    sup("Aurangabad Dies","27","AAWCA9707R","",["late","ok","late","late","ok"]),
+  ];
+  for (let n = 0; n < 58; n++){
+    const s = regs[n % regs.length], pre = s.name.split(" ").map(w => w[0]).join("");
+    both(s, pre + "/" + (2400 + n), D(1 + (n * 4) % 28), amount(), pick([12,18,18,28]));
+  }
+  // two credit notes, on both sides
+  [[regs[0], "PAF-CN-07", 14000, 18], [regs[3], "LC-CN-02", 9000, 12]].forEach(([s, no, tx, r]) => {
+    const cn = split(s.st, -tx, r);
+    books.push({ g:s.g, name:s.name, inv:no, d:D(21), taxable:-tx, ...cn });
+    twob.push({ g:s.g, name:s.name, inv:no, d:D(21), taxable:-tx, ...cn, note:true });
+  });
+  // a supplier that has not reported yet (books only), a duplicate, a GSTIN typo, credit only 2B knows about
+  B(regs[6], "AD/2468", D(8), 72000, 18); B(regs[6], "AD/2471", D(15), 51000, 18);
+  both(regs[4], "RB/3012", D(12), 33000, 18); B(regs[4], "RB/3012", D(12), 33000, 18);
+  const typo = regs[5].g.slice(0, 14) + (regs[5].g[14] === "9" ? "8" : "9");
+  books.push({ g:typo, name:regs[5].name, inv:"JBP/771", d:D(18), taxable:46000, ...split("24", 46000, 18) }); T(regs[5], "JBP/771", D(18), 46000, 18);
+  T(regs[1], "CG/8801", D(25), 29000, 18); T(regs[2], "BF/8802", D(26), 61000, 18);
+  return toFiles(DEMOS.inter.company, books, twob);
+}
+
+const DEMOS = {
+  shah:  { label:"Shah Industries: a full month, every case (about 370 invoices)", company:{ name:"Shah Industries Pvt Ltd", gstin:mkGstin("24", "AAACS4821K") }, build:() => sample() },
+  clean: { label:"Demo 1, Navrang Textiles: a calm month (42 invoices)", company:{ name:"Navrang Textiles LLP", gstin:mkGstin("24", "AAFFN4410C") }, build:() => demoClean() },
+  trap:  { label:"Demo 2, Sabarmati Foods: same-name suppliers and GSTIN traps", company:{ name:"Sabarmati Foods Pvt Ltd", gstin:mkGstin("24", "AABCS7731D") }, build:() => demoTrap() },
+  late:  { label:"Demo 3, Kutch Engineering: a repeat late filer and short amounts (about 90 invoices)", company:{ name:"Kutch Engineering Works Pvt Ltd", gstin:mkGstin("24", "AAGCK2290E") }, build:() => demoLate() },
+  inter: { label:"Demo 4, Rajkot Auto Components: interstate buying, credit notes, a duplicate (about 65 invoices)", company:{ name:"Rajkot Auto Components Pvt Ltd", gstin:mkGstin("24", "AAHCR3315F") }, build:() => demoInterstate() },
+};
+const SAMPLES = {};
+const sampleFor = key => SAMPLES[key] || (SAMPLES[key] = DEMOS[key].build());
+const startDemo = (() => { const q = new URLSearchParams(location.search).get("demo"); return DEMOS[q] ? q : "shah"; })();
+COMPANY = DEMOS[startDemo].company;
+
+/* ---------- state ---------- */
+const S = { demo:startDemo, period:"2026-11", rules:{ fuzzy:90, tol:10, days:3 },
+  reg:null, regName:"", regErr:"", g2b:null, g2bName:"", g2bErr:"",
+  run:null, filter:"issues", q:"", shown:25, decisions:{}, mail:{}, mailNote:{}, tone:{}, edits:{}, emails:{}, editing:null,
+  reviewer:"", agreed:false, approval:null, answer:null, problem:"" };
+const periodCode = p => p.slice(5) + p.slice(0, 4);           // 2026-11 -> 112026
+const periodName = p => MONTHS_LONG[+p.slice(5) - 1] + " " + p.slice(0, 4);
+function lastMonths(p){ const out = []; let y = +p.slice(0, 4), m = +p.slice(5) - 1; for (let i = 5; i >= 0; i--){ let mm = m - i, yy = y; while (mm < 0){ mm += 12; yy--; } out.push(MONTHS[mm]); } return out; }
+
+/* ---------- upload checks (what can go wrong with the files) ---------- */
+function uploadChecks(){
+  const out = [];
+  if (S.regErr) out.push(["er", S.regErr]);
+  if (S.g2bErr) out.push(["er", S.g2bErr]);
+  if (S.reg){
+    const rows = S.reg.rows, bad = rows.filter(r => !checkGstin(r.gstinRaw).ok), missing = bad.filter(r => !String(r.gstinRaw).trim());
+    out.push(["ok", `Purchase register read: ${rows.length} invoices.`]);
+    if (missing.length) out.push(["wn", `${missing.length} invoice(s) have no supplier GSTIN. Their credit can’t be matched and will be held back.`]);
+    if (bad.length - missing.length) out.push(["wn", `${bad.length - missing.length} invoice(s) have a GSTIN that fails the format or check-digit test, usually a typo. They are shown as “Invalid GSTIN”.`]);
+    const keys = new Map(); let dup = 0; rows.forEach(r => { const k = checkGstin(r.gstinRaw).g + "|" + deepInv(r.inv); if (keys.has(k)) dup++; else keys.set(k, 1); });
+    if (dup) out.push(["wn", `${dup} invoice(s) appear twice for the same GSTIN. Only the first is claimed.`]);
+    const names = {}; rows.forEach(r => { const c = checkGstin(r.gstinRaw); if (c.ok){ (names[nameKey(r.name)] = names[nameKey(r.name)] || new Set()).add(c.g); } });
+    const clash = Object.values(names).filter(s => s.size > 1).length;
+    if (clash) out.push(["ok", `${clash} supplier name(s) are used by more than one GSTIN. They are kept apart: only the GSTIN identifies a firm.`]);
+    const cn = rows.filter(r => r.tax < 0).length; if (cn) out.push(["ok", `${cn} credit note(s) with negative tax found; they reduce the claim.`]);
+  }
+  if (S.g2b){
+    out.push(["ok", `GSTR-2B read: ${S.g2b.rows.length} documents from ${new Set(S.g2b.rows.map(r => r.gstin)).size} supplier GSTINs.`]);
+    if (S.g2b.gstin && S.g2b.gstin !== COMPANY.gstin) out.push(["er", `This GSTR-2B belongs to GSTIN ${S.g2b.gstin}, not to ${COMPANY.name} (${COMPANY.gstin}). Upload your own company’s 2B.`]);
+    if (S.g2b.period && S.g2b.period !== periodCode(S.period)) out.push(["er", `This GSTR-2B is for ${periodName(S.g2b.period.slice(2) + "-" + S.g2b.period.slice(0, 2))}, but the return period is ${periodName(S.period)}. Pick the matching period or upload the right file.`]);
+  }
+  return out;
+}
+const canRun = () => S.reg && S.g2b && !uploadChecks().some(c => c[0] === "er");
+
+/* ---------- matching: GSTIN first, never the name ---------- */
+function reconcile(){
+  const books = S.reg.rows.map(r => ({ ...r })), T = S.g2b.rows.map((t, i) => ({ ...t, i })), R = S.rules;
+  const used = new Set(), rows = []; let id = 0;
+  const byG = {}; T.forEach(t => (byG[t.gstin] = byG[t.gstin] || []).push(t));
+  const firstSeen = new Map(), left = [];
+  for (const b of books){
+    const ck = checkGstin(b.gstinRaw); b.gstin = ck.g;
+    if (!ck.ok){
+      let sug = null;
+      if (ck.g.length >= 14) sug = T.find(t => !used.has(t.i) && t.gstin.slice(0, 14) === ck.g.slice(0, 14) && deepInv(t.inv) === deepInv(b.inv));
+      if (!sug && ck.g) sug = T.find(t => !used.has(t.i) && lev(t.gstin, ck.g) <= 1 && deepInv(t.inv) === deepInv(b.inv));
+      if (sug) used.add(sug.i);
+      rows.push({ id:++id, status:"invalid", b, t:sug || null, why:ck.why, suggest:sug ? sug.gstin : null }); continue;
+    }
+    const key = b.gstin + "|" + deepInv(b.inv);
+    if (firstSeen.has(key)){ rows.push({ id:++id, status:"duplicate", b, t:null, dupOf:firstSeen.get(key) }); continue; }
+    const cand = (byG[b.gstin] || []).filter(t => !used.has(t.i));
+    let t = cand.find(c => normInv(c.inv) === normInv(b.inv)), how = "exact", s = 1;
+    if (!t){ let best = null, bs = 0;
+      for (const c of cand){ const v = sim(deepInv(c.inv), deepInv(b.inv)), dd = Math.abs(c.ms - b.ms) / 864e5; if (v >= R.fuzzy / 100 && (isNaN(dd) || dd <= R.days) && v > bs){ best = c; bs = v; } }
+      if (best){ t = best; how = "fuzzy"; s = bs; } }
+    if (t){
+      used.add(t.i);
+      const off = Math.abs(b.tax - t.tax) > R.tol || Math.abs(b.taxable - t.taxable) > R.tol;
+      const row = { id:++id, status:off ? "mismatch" : (how === "fuzzy" ? "fuzzy" : "matched"), b, t, how, sim:s };
+      rows.push(row); firstSeen.set(key, row.id);
+    } else { const row = { id:++id, status:"pending", b, t:null }; rows.push(row); left.push(row); firstSeen.set(key, row.id); }
+  }
+  for (const row of left){
+    const b = row.b;
+    const w = T.find(t => !used.has(t.i) && t.gstin !== b.gstin && pan(t.gstin) === pan(b.gstin) && deepInv(t.inv) === deepInv(b.inv));
+    if (w){ used.add(w.i); row.status = "wronggstin"; row.t = w; continue; }
+    row.status = "missing2b";
+    const twin = T.find(t => !used.has(t.i) && pan(t.gstin) !== pan(b.gstin) && nameKey(t.name) === nameKey(b.name));
+    if (twin) row.nameTwin = twin.gstin;
+  }
+  for (const t of T) if (!used.has(t.i)){
+    const twin = books.find(b => b.gstin && pan(b.gstin) !== pan(t.gstin) && nameKey(b.name) === nameKey(t.name));
+    rows.push({ id:++id, status:"missingbooks", b:null, t, nameTwin:twin ? twin.gstin : null });
+  }
+  // names shared by different GSTINs (never merged)
+  const byName = {};
+  for (const r of rows){ const x = r.b || r.t, g = r.b ? r.b.gstin : r.t.gstin; if (!g) continue; (byName[nameKey(x.name)] = byName[nameKey(x.name)] || new Set()).add(g); }
+  for (const r of rows){ const x = r.b || r.t, g = r.b ? r.b.gstin : r.t.gstin; const set = byName[nameKey(x.name)]; r.sameName = set && set.size > 1 ? [...set].filter(o => o !== g) : []; if (r.b && r.t && nameKey(r.b.name) !== nameKey(r.t.name)) r.nameDiff = true; }
+  return { rows, books:books.length, g2b:T.length, at:new Date() };
+}
+const LABEL = { matched:"Matched", fuzzy:"Matched (fuzzy)", mismatch:"Amount mismatch", missing2b:"Missing in 2B", missingbooks:"Missing in books", wronggstin:"Wrong GSTIN", invalid:"Invalid GSTIN", duplicate:"Duplicate in books" };
+const supG = r => r.b ? (r.b.gstin || r.b.gstinRaw || "(no GSTIN)") : r.t.gstin;
+const supName = r => (r.b || r.t).name || "(no name)";
+function amounts(r){
+  const d = S.decisions[r.id], bt = r.b ? r.b.tax : 0;
+  if (r.b && d === "defer") return { claim:0, risk:bt };
+  if (r.b && d === "resolved") return { claim:bt, risk:0 };
+  switch (r.status){
+    case "matched": case "fuzzy": return { claim:bt, risk:0 };
+    case "mismatch": { const c = Math.min(bt, r.t.tax); return { claim:c, risk:Math.max(0, bt - c) }; }
+    case "missing2b": case "wronggstin": case "invalid": return { claim:0, risk:bt };
+    default: return { claim:0, risk:0 };
+  }
+}
+const isIssue = r => !["matched","fuzzy"].includes(r.status);
+const issueMonthsFor = g => { const h = (MASTER[g] && MASTER[g].hist) || null; const now = S.run && S.run.rows.some(r => supG(r) === g && isIssue(r) && r.status !== "duplicate"); return h ? h.filter(x => x !== "ok").length + (now ? 1 : 0) : (now ? 1 : 0); };
+function stats(){
+  const rows = S.run.rows, c = {}; let claim = 0, risk = 0;
+  for (const r of rows){ c[r.status] = (c[r.status] || 0) + 1; const a = amounts(r); claim += a.claim; risk += a.risk; }
+  const issues = rows.filter(isIssue), sups = new Set(issues.map(supG));
+  const repeat = [...sups].filter(g => issueMonthsFor(g) >= 3).length;
+  return { c, claim, risk, matched:(c.matched || 0) + (c.fuzzy || 0), issues:issues.length, sups:sups.size, repeat, total:rows.length };
+}
+function suggestion(r){
+  const a = amounts(r);
+  switch (r.status){
+    case "matched": return r.t && r.t.tax < 0 ? "Credit note · reduces claim" : "Claim";
+    case "fuzzy": return r.sim >= 1 ? "Claim · invoice no. written differently" : `Claim · matched at ${Math.round(r.sim * 100)}%`;
+    case "mismatch": return a.risk > 0 ? `Chase · claim ${inr(a.claim)} now` : "Claim · check your booking";
+    case "missing2b": return issueMonthsFor(supG(r)) >= 3 ? `Defer · late ${issueMonthsFor(supG(r))} months` : (r.nameTwin ? "Defer · ask which GSTIN" : "Polite reminder");
+    case "missingbooks": return r.nameTwin ? "Same name, other firm · check" : "Check with accounts";
+    case "wronggstin": return "Confirm GSTIN with supplier";
+    case "invalid": return r.suggest ? "Fix GSTIN typo in books" : "Get GSTIN from supplier";
+    case "duplicate": return "Remove duplicate · claim once";
+  }
+}
+
+/* ---------- supplier follow-ups (one per GSTIN) ---------- */
+function supplierQueue(){
+  const map = {};
+  for (const r of S.run.rows){
+    if (!["mismatch","missing2b","wronggstin","invalid"].includes(r.status)) continue;
+    const a = amounts(r); if (a.risk <= 0) continue;
+    const g = supG(r), s = map[g] = map[g] || { g, name:supName(r), rows:[], risk:0 };
+    s.rows.push(r); s.risk += a.risk;
+  }
+  const list = Object.values(map).sort((x, y) => y.risk - x.risk);
+  const top = list.length ? list[0].risk : 0;
+  for (const s of list){
+    const types = new Set(s.rows.map(r => r.status));
+    s.type = types.has("wronggstin") ? "wronggstin" : types.has("invalid") ? "invalid" : types.has("missing2b") ? "missing2b" : "mismatch";
+    const months = issueMonthsFor(s.g), hist = (MASTER[s.g] && MASTER[s.g].hist) || [], m6 = lastMonths(S.period);
+    const priorSame = hist.findIndex(h => h === (s.type === "wronggstin" ? "gstin" : s.type === "missing2b" ? "late" : "mismatch"));
+    if (months >= 3){ s.auto = "Last warning"; s.why = `late or wrong in ${months} of the last 6 months.`; }
+    else if (s.type === "wronggstin" || s.type === "invalid" || s.risk >= 25000){ s.auto = "Firm"; s.why = (s.risk === top ? "largest amount at risk this month" : `${inr(s.risk)} at risk`) + (priorSame >= 0 ? `, and a similar issue in ${m6[priorSame]}.` : "."); }
+    else { s.auto = "Polite"; s.why = "small amount and no repeat issue, so a friendly first reminder."; }
+    s.email = S.emails[s.g] !== undefined ? S.emails[s.g] : ((MASTER[s.g] && MASTER[s.g].email) || "");
+  }
+  return list;
+}
+function draft(s, tone){
+  const first = s.name.split(" ")[0] + (s.name.split(" ")[1] ? " " + s.name.split(" ")[1] : "");
+  const inv = s.rows.map(r => `• ${r.b.inv} dated ${fullDate(r.b.ms)} (${inr(r.b.value)}, GST ${inr(r.b.tax)})`).join("\n");
+  const P = periodName(S.period);
+  let subj, ask, fact;
+  if (s.type === "wronggstin"){ const r = s.rows.find(x => x.status === "wronggstin");
+    subj = `GSTIN correction needed – invoice ${r.b.inv} (${P})`;
+    fact = `Your invoice ${r.b.inv} dated ${fullDate(r.b.ms)} (${inr(r.b.value)}) shows your GSTIN as ${r.b.gstin}, but it was reported in our GSTR-2B under ${r.t.gstin}. Until the two match, we cannot safely claim the ITC of ${inr(r.b.tax)}.`;
+    ask = "Could you please confirm the correct GSTIN and issue a corrected invoice or amend your GSTR-1?"; }
+  else if (s.type === "invalid"){ subj = `Please confirm your GSTIN – ${P}`;
+    fact = `The GSTIN on the following invoice(s) is not valid, so we cannot claim the GST on them:\n${inv}`;
+    ask = "Could you please send a copy of your GST registration certificate so we can correct our records?"; }
+  else if (s.type === "missing2b"){ subj = `Invoices not in our GSTR-2B – ${P}`;
+    fact = `The following invoice(s) are in our books but do not appear in our GSTR-2B for ${P}:\n${inv}\n\nThis holds back ITC of ${inr(s.risk)}.`;
+    ask = "Could you please check that they are filed in your GSTR-1 under our GSTIN " + COMPANY.gstin + "?"; }
+  else { subj = `Amount difference in GSTR-2B – ${P}`;
+    const r = s.rows[0];
+    fact = `Invoice ${r.b.inv} shows GST of ${inr(r.b.tax)} in our books, but ${inr(r.t.tax)} in our GSTR-2B (filed as ${r.t.inv}). The difference of ${inr(s.risk)} is on hold.`;
+    ask = "Could you please check the amounts filed in your GSTR-1 and amend them, or send a credit note if the invoice changed?"; }
+  const open = tone === "Polite" ? "We hope you are well. A quick check from our side:\n\n" : tone === "Last warning" ? "This is our last warning on the matter below, which has now come up in several months.\n\n" : "";
+  const close = tone === "Polite" ? "Thank you for your help." : tone === "Firm" ? "Please reply by the 20th so we can include this credit in our return." : "If this is not corrected before we file our return, we will have to hold back future payments for these invoices until it is.";
+  return { subj, body:`Dear ${first} team,\n\n${open}${fact}\n\n${ask}\n\n${close}\n\nRegards,\nAccounts team\n${COMPANY.name}` };
+}
+
+/* ---------- answers for “Ask LedgerLens” (only from this run) ---------- */
+function ask(q){
+  const st = stats(), Q = supplierQueue(), ql = q.toLowerCase();
+  if (/same name|name/.test(ql)){
+    const clash = [...new Set(S.run.rows.filter(r => r.sameName.length).map(r => supName(r)))];
+    return clash.length ? `${clash.length} name(s) are shared by different GSTINs: ${clash.join(", ")}. They are kept as separate firms, because only the GSTIN identifies a supplier. A name match alone never counts.` : "No supplier name is shared by two GSTINs in this run.";
+  }
+  if (/late|repeat|quarter|offender/.test(ql)){
+    const rep = Q.filter(s => issueMonthsFor(s.g) >= 3);
+    return rep.length ? `${rep.length} supplier(s) have had issues in 3 or more of the last 6 months: ${rep.map(s => `${s.name} (${issueMonthsFor(s.g)} months)`).join(", ")}.` : "No supplier has been late in 3 or more of the last 6 months.";
+  }
+  if (/invalid|typo|wrong gstin|gstin/.test(ql)){
+    const inv = S.run.rows.filter(r => r.status === "invalid"), wr = S.run.rows.filter(r => r.status === "wronggstin");
+    return `${inv.length} invoice(s) have an invalid GSTIN in your books${inv.some(r => r.suggest) ? " (one looks like a one-character typo)" : ""}, and ${wr.length} were filed under another GSTIN of the same company (same PAN). Neither is claimed until a person confirms the right GSTIN.`;
+  }
+  if (/how much|claim|credit|risk/.test(ql)) return `You can claim ${lakh(st.claim)} this month. ${lakh(st.risk)} is on hold across ${Q.length} supplier(s).`;
+  const top = Q[0];
+  return top ? `Most of the ${lakh(st.risk)} at risk sits with ${Math.min(4, Q.length)} supplier(s). ${top.name}’s ${inr(top.risk)} is the largest${top.type === "wronggstin" ? " — filed under a different GSTIN than their invoice" : ""}. Ask about late suppliers, GSTIN problems, shared names or how much you can claim.` : "Nothing is at risk in this run.";
+}
+
+/* ---------- screens ---------- */
+const NOTES = {
+  upload:["Period picker sets which 2B file is expected; a 2B for another month is rejected.","Reads CSV (save an Excel or Tally export as CSV); shows the row count once read.","2B JSON is downloaded by the user from the GST portal — no portal login in the app.","Auto-detected mapping; low-confidence fields need confirmation.","Suppliers are matched by GSTIN only: two firms with the same name are never merged, and one firm under two names stays one.","Sample files load synthetic data for the demo; “Try a problem file” shows what a wrong upload does."],
+  reconcile:["Answers: how much credit can I take this month, and how much is stuck?","Filter chips mirror the classification buckets, including invalid GSTINs and duplicates.","Each row carries the agent’s suggested action; click opens the invoice.","Badges warn when a name is shared by different GSTINs, or one GSTIN has two names.","Plain-language chat about this run; answers come only from its numbers."],
+  detail:["Side-by-side view shows exactly which field broke the match.","Explainability: agent states its reasoning and the rules it tried, in order.","Identity is the GSTIN; the name is shown, never used to match.","Human picks the claim decision; agent’s suggestion is preselected.","Supplier history sets the follow-up tone."],
+  suppliers:["Queue sorted by money at risk, one entry per GSTIN.","Agent picks the tone; user can switch and the draft rewrites.","Every draft explains its tone.","Approval gate — nothing leaves without a click. (This prototype sends nothing.)","Bulk approve only for low-risk polite reminders with an email on file."],
+  report:["One-page, printable report for the accountant or owner.","Totals reconcile to the dashboard KPIs (checked on screen).","Ranked chase list ties back to screen 3.","Agent writes plain-language notes and caveats.","Approval required before export; approval is logged."],
+};
+const num_ = n => `<span class="n">${n}</span>`;
+function notes(k){ $("#notes").innerHTML = `<h4>Notes</h4><ol>${NOTES[k].map((t, i) => `<li>${num_(i + 1)}<span>${esc(t)}</span></li>`).join("")}</ol>`; }
+function setStep(step){ document.querySelectorAll(".steps button").forEach(b => b.dataset.go === step ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")); }
+const stChip = r => `<span class="st${r.status === "fuzzy" || r.status === "matched" ? " out" : ""}">${LABEL[r.status]}</span>`;
+function idTags(r){
+  let t = "";
+  if (r.sameName && r.sameName.length) t += `<br><span class="tag warn" title="Kept apart: different GSTINs are different firms">Same name as ${r.sameName.length} other GSTIN${r.sameName.length > 1 ? "s" : ""}</span>`;
+  if (r.nameDiff) t += `<br><span class="tag" title="Same GSTIN, so the same firm">Name differs in 2B</span>`;
+  if (r.status === "invalid") t += `<br><span class="tag bad">${esc(WHY[r.why])}</span>`;
+  return t;
+}
+
+function vUpload(){
+  const months = []; for (let m = 6; m <= 12; m++) months.push(`2026-${String(m).padStart(2, "0")}`);
+  const prev = S.reg ? S.reg.preview : [];
+  const checks = uploadChecks();
+  return `
+  <div class="head"><div><h1>Start a reconciliation</h1><p class="sub">Upload this month’s purchase register and GSTR-2B.</p></div>
+    <label class="b" style="display:grid;gap:6px;min-width:220px">Return period ${num_(1)}
+      <select id="period">${months.map(p => `<option value="${p}"${p === S.period ? " selected" : ""}>${periodName(p)}</option>`).join("")}</select></label></div>
+  <div class="two">
+    <div class="card"><p class="lbl">Purchase register ${num_(2)}</p>
+      <div class="drop" data-drop="reg"><span class="ic"></span><b>Drop a CSV of your purchase register</b><span class="small">.csv · save Excel or Tally exports as CSV first</span>
+        <label class="btn">Browse files<input type="file" accept=".csv,.txt,.xlsx,.xls,.xml" data-file="reg" class="sr"></label></div>
+      <p class="fstat">${S.reg ? `✓ ${esc(S.regName)} · ${S.reg.rows.length} rows` : S.regErr ? `✕ ${esc(S.regName)}` : "No file yet"}</p></div>
+    <div class="card"><p class="lbl">GSTR-2B (JSON) ${num_(3)}</p>
+      <div class="drop" data-drop="g2b"><span class="ic"></span><b>Drop the 2B JSON from the GST portal</b><span class="small">.json · one file per period</span>
+        <label class="btn">Browse files<input type="file" accept=".json" data-file="g2b" class="sr"></label></div>
+      <p class="fstat">${S.g2b ? `✓ ${esc(S.g2bName)} · ${S.g2b.rows.length} documents` : S.g2bErr ? `✕ ${esc(S.g2bName)}` : "No file yet"}</p></div>
+  </div>
+  <div class="card"><p class="lbl">Column mapping preview ${num_(4)}</p>
+    ${prev.length ? `<div class="tbl"><table><tr><th>Detected column</th><th>Maps to</th><th>Sample value</th><th>Confidence</th></tr>
+      ${prev.map(p => `<tr><td>${esc(p.col)}</td><td>${esc(p.to)}</td><td>${esc(p.sample)}</td><td class="${p.conf === "High" ? "" : "b"}">${p.conf === "High" ? "High" : esc(p.conf) + " · check"}</td></tr>`).join("")}</table></div>`
+      : `<p class="small">Upload a purchase register to see how its columns are read.</p>`}</div>
+  <div class="card"><p class="lbl">Upload checks</p>
+    ${checks.length ? `<ul class="checks">${checks.map(([k, t]) => `<li><span class="${k}">${k === "ok" ? "✓" : k === "wn" ? "!" : "✕"}</span><span>${esc(t)}</span></li>`).join("")}</ul>` : `<p class="small">Checks appear here once files are uploaded: wrong company, wrong month, missing or invalid GSTINs, duplicates.</p>`}</div>
+  <div class="card"><p class="lbl">Matching rules ${num_(5)}</p>
+    <div class="rules">
+      <label>Fuzzy invoice-number match<input type="number" min="50" max="100" value="${S.rules.fuzzy}" data-rule="fuzzy" aria-label="Fuzzy match percent"></label>
+      <label>Amount tolerance (₹)<input type="number" min="0" value="${S.rules.tol}" data-rule="tol"></label>
+      <label>Date window (± days)<input type="number" min="0" max="31" value="${S.rules.days}" data-rule="days"></label></div>
+    <div class="pill-note"><b>Supplier identity = GSTIN.</b> Invoices are only compared within the same GSTIN. Names are shown but never used to match, so two firms called “Shree Steel Traders” stay separate, and “Rathod Elec.” and “Rathod Electricals Pvt Ltd” with one GSTIN stay one supplier.</div></div>
+  <div class="actions" style="justify-content:flex-end">
+    <label class="small" style="display:flex;gap:8px;align-items:center">Sample company
+      <select id="demo" style="width:auto">${Object.entries(DEMOS).map(([k, d]) => `<option value="${k}"${k === S.demo ? " selected" : ""}>${esc(d.label)}</option>`).join("")}</select></label>
+    <label class="small" style="display:flex;gap:8px;align-items:center">Try a problem file
+      <select id="problem" style="width:auto"><option value="">—</option><option value="company">2B of another company</option><option value="month">2B of October</option><option value="nogstin">Register without GSTIN column</option><option value="notjson">2B that isn’t JSON</option></select></label>
+    ${num_(6)}<button class="btn" data-act="dl-sample">Download sample files</button>
+    <button class="btn" data-act="sample">Use sample files</button>
+    <button class="btn dark" data-act="run"${canRun() ? "" : " disabled"}>Run reconciliation →</button></div>`;
+}
+
+function vReconcile(){
+  const st = stats(), rows = S.run.rows, P = periodName(S.period);
+  const chips = [["issues","All issues",st.issues],["mismatch","Amount mismatch",st.c.mismatch],["missing2b","Missing in 2B",st.c.missing2b],["missingbooks","Missing in books",st.c.missingbooks],["wronggstin","Wrong GSTIN",st.c.wronggstin],["invalid","Invalid GSTIN",st.c.invalid],["duplicate","Duplicates",st.c.duplicate],["matched","Matched",st.matched]].filter(c => c[0] === "issues" || c[0] === "matched" || c[2]);
+  const q = S.q.trim().toLowerCase();
+  let list = rows.filter(r => S.filter === "issues" ? isIssue(r) : S.filter === "matched" ? !isIssue(r) : r.status === S.filter);
+  if (q) list = list.filter(r => [supName(r), supG(r), r.b && r.b.inv, r.t && r.t.inv].some(x => String(x || "").toLowerCase().includes(q)));
+  list.sort((a, b) => amounts(b).risk - amounts(a).risk || a.id - b.id);
+  const shown = list.slice(0, S.shown);
+  return `
+  <div class="head"><div><h1>${P} reconciliation</h1><p class="sub">${S.run.books} invoices in books · ${S.run.g2b} in GSTR-2B</p></div>
+    <div class="actions"><button class="btn" data-act="rerun">Re-run</button><button class="btn dark" data-go="suppliers">Review supplier emails →</button></div></div>
+  <p class="lbl">Summary ${num_(1)}</p>
+  <div class="kpis">
+    <div class="kpi"><div class="k">Matched</div><div class="v">${st.matched}</div><div class="s">${Math.round(st.matched / st.total * 100)}% of invoices</div></div>
+    <div class="kpi"><div class="k">Need attention</div><div class="v">${st.issues}</div><div class="s">${st.sups} suppliers</div></div>
+    <div class="kpi"><div class="k">ITC claimable now</div><div class="v">${lakh(st.claim)}</div><div class="s">matched in 2B</div></div>
+    <div class="kpi hi"><div class="k">ITC at risk</div><div class="v">${lakh(st.risk)}</div><div class="s">defer or chase</div></div>
+    <div class="kpi"><div class="k">Repeat offenders</div><div class="v">${st.repeat}</div><div class="s">late 3+ months</div></div></div>
+  <div class="card"><p class="lbl">Invoices needing attention ${num_(2)}</p>
+    <div class="chips">${chips.map(([k, l, n]) => `<button class="chip" data-filter="${k}" aria-pressed="${S.filter === k}">${l} ${n || 0}</button>`).join("")}</div>
+    <input type="text" class="search" id="q" placeholder="Search supplier, GSTIN or invoice" value="${esc(S.q)}" aria-label="Search">
+    <div class="tbl"><table>
+      <tr><th>Supplier ${num_(4)}</th><th>Invoice</th><th class="num">Books</th><th class="num">GSTR-2B</th><th>Status</th><th class="num">ITC at risk</th><th>Agent suggests</th></tr>
+      ${shown.map(r => { const x = r.b || r.t, a = amounts(r); return `<tr class="click" data-open="${r.id}" tabindex="0">
+        <td><span class="b">${esc(supName(r))}</span><br><span class="small">${esc(supG(r))}</span>${idTags(r)}</td>
+        <td><button class="link" data-open="${r.id}">${esc(x.inv)}</button><br><span class="small">${day(x.ms)}</span></td>
+        <td class="num">${r.b ? inr(r.b.value) : "—"}</td><td class="num">${r.t ? inr(r.t.value) : "—"}</td>
+        <td>${stChip(r)}${S.decisions[r.id] ? `<br><span class="small">Decision: ${esc(S.decisions[r.id])}</span>` : ""}</td>
+        <td class="num b">${inr(a.risk)}</td><td>${esc(suggestion(r))}</td></tr>`; }).join("") || `<tr><td colspan="7" class="small">Nothing here.</td></tr>`}
+    </table></div>
+    <div class="foot"><span>Showing ${shown.length} of ${list.length} · click an invoice for detail ${num_(3)}${list.length > shown.length ? ` · <button class="link" data-act="more">show more</button>` : ""}</span><button class="link b" data-act="xls">Export to Excel</button></div></div>
+  <div class="card"><p class="lbl">Ask LedgerLens ${num_(5)}</p>
+    <div class="answer" id="ans">${esc(S.answer || ask(""))}</div>
+    <form class="row" data-form="ask"><input type="text" id="askq" placeholder="e.g. Which suppliers were late last quarter too?" aria-label="Question"><button class="btn dark">Ask</button></form></div>`;
+}
+
+function vDetail(id){
+  const r = S.run.rows.find(x => x.id === id); if (!r) return `<p>Invoice not found. <button class="link" data-go="reconcile">Back to all issues</button></p>`;
+  const b = r.b, t = r.t, a = amounts(r), x = b || t, R = S.rules, m6 = lastMonths(S.period), g = supG(r);
+  const res = (k, bv, tv, fmt) => { if (!b || !t) return "—"; if (k === "gstin") return b.gstin === t.gstin ? "Exact" : (pan(b.gstin) === pan(t.gstin) ? "<b>Different registration, same PAN</b>" : "<b>Different</b>");
+    if (k === "inv"){ if (normInv(b.inv) === normInv(t.inv)) return "Exact"; const v = sim(deepInv(b.inv), deepInv(t.inv)); return v >= 1 ? "Fuzzy · same number, different format" : `Fuzzy · ${Math.round(v * 100)}%`; }
+    if (k === "date"){ const d = Math.round(Math.abs(b.ms - t.ms) / 864e5); return d === 0 ? "Same day" : d <= R.days ? `Within ±${R.days} days` : `<b>${d} days apart</b>`; }
+    const d = bv - tv; return Math.abs(d) <= R.tol ? "Same" : `<b>Differs ${inr(Math.abs(d))}</b>`; };
+  const steps = [], why = [];
+  if (r.status === "invalid"){ steps.push(`GSTIN check — ${WHY[r.why]}`); why.push(`The GSTIN in your books (${b.gstinRaw || "blank"}) is not a valid GSTIN, so this invoice can’t be matched or claimed.`);
+    if (r.suggest) { steps.push(`Nearest 2B GSTIN with the same invoice — ${r.suggest}`); why.push(`GSTR-2B has the same invoice under ${r.suggest}, one character away. That looks like a typo in your books, but a person must confirm it before the credit is claimed.`); } }
+  else if (r.status === "duplicate"){ steps.push("Same GSTIN + same invoice number already booked"); why.push("This invoice is booked twice in your purchase register. Only the first entry is claimed; claiming both would double the credit."); }
+  else {
+    steps.push(`Exact match (GSTIN + invoice no.) — ${r.how === "exact" && t ? "found" : "no result"}`);
+    if (!(r.how === "exact" && t)) steps.push(`Fuzzy invoice no. within the same GSTIN — ${r.how === "fuzzy" ? (r.sim >= 1 ? "1 candidate, same number once separators, leading zeros and year are dropped" : `1 candidate, ${Math.round(r.sim * 100)}%`) : "no candidate"}`);
+    if (r.status === "wronggstin" || r.status === "missing2b") steps.push(`Same invoice under another GSTIN with the same PAN — ${r.status === "wronggstin" ? "found " + t.gstin : "none"}`);
+    if (t && b) steps.push(`Amount check — ${Math.abs(b.tax - t.tax) <= R.tol ? "within tolerance" : inr(Math.abs(b.tax - t.tax)) + " tax " + (b.tax > t.tax ? "short" : "extra") + " in 2B"}`);
+    if (r.status === "mismatch") why.push(`${r.how === "fuzzy" ? "Exact match on invoice number failed, so I retried with fuzzy matching within the same GSTIN and found " + t.inv + "." : "The invoice matched exactly."} The supplier reported ${inr(Math.abs(b.taxable - t.taxable))} ${t.taxable < b.taxable ? "less" : "more"} taxable value than you booked — likely a partial credit note or a typo on their side.`);
+    if (r.status === "fuzzy") why.push(`The invoice number is written differently (${b.inv} vs ${t.inv}) but it is the same GSTIN, the same amount and a date within ±${R.days} days, so it is treated as the same invoice.`);
+    if (r.status === "matched") why.push("GSTIN, invoice number and amounts all agree.");
+    if (r.status === "wronggstin") why.push(`Your invoice shows GSTIN ${b.gstin}, but the supplier filed it under ${t.gstin}. Both GSTINs share PAN ${pan(b.gstin)}, so it is the same company but a different registration (another state or branch). The credit can’t be claimed until the GSTIN on the invoice and the filing match.`);
+    if (r.status === "missing2b") why.push(`No invoice in GSTR-2B under GSTIN ${b.gstin} matches this one, and no other registration of the same PAN filed it. The supplier has probably not filed it yet.`);
+    if (r.status === "missingbooks") why.push(`This invoice is in GSTR-2B under ${t.gstin} but not in your books. Check whether the goods were received before booking it.`);
+  }
+  if (r.nameTwin) why.push(`A firm with the same name, “${x.name}”, appears under GSTIN ${r.nameTwin} (a different PAN). It was not matched: a shared name is not proof of the same firm. Ask the supplier which GSTIN is theirs.`);
+  if (r.sameName && r.sameName.length && !r.nameTwin) why.push(`Note: ${r.sameName.length} other GSTIN(s) in this run use the same name. They are separate firms and were not mixed in.`);
+  if (r.nameDiff) why.push(`The name in your books (“${b.name}”) differs from the name in GSTR-2B (“${t.name}”), but the GSTIN is the same, so it is the same supplier.`);
+  const conf = r.status === "matched" ? "High" : r.status === "fuzzy" || r.status === "mismatch" ? "High that this is the same invoice" : r.status === "wronggstin" ? "Medium — same PAN, needs the supplier to confirm" : r.status === "invalid" ? (r.suggest ? "Medium — likely typo" : "Low — GSTIN unknown") : r.status === "missing2b" ? "High that the supplier hasn’t filed it under this GSTIN" : r.status === "missingbooks" ? "High that it isn’t booked" : r.status === "duplicate" ? "High — same GSTIN and invoice number" : "—";
+  const dec = S.decisions[r.id] || (b ? (r.status === "mismatch" || r.status === "matched" || r.status === "fuzzy" ? "claim" : "defer") : "");
+  const hist = MASTER[g] ? MASTER[g].hist.concat(isIssue(r) && r.status !== "duplicate" ? ["now"] : ["ok"]) : null;
+  const base = r.status === "mismatch" ? Math.min(b.tax, t.tax) : b ? b.tax : 0;
+  return `
+  <p><button class="link" data-go="reconcile">← Back to all issues</button></p>
+  <div class="head"><div><h1>${esc(x.inv)} · ${esc(x.name)}</h1><p class="sub">${esc(g)} · dated ${fullDate(x.ms)}</p></div>
+    <div class="actions">${stChip(r)}<span class="st out">ITC at risk ${inr(a.risk)}</span></div></div>
+  <div class="card"><p class="lbl">Books vs GSTR-2B ${num_(1)}</p>
+    <div class="tbl"><table><tr><th>Field</th><th>Purchase register</th><th>GSTR-2B</th><th>Result</th></tr>
+      <tr><td>Supplier GSTIN</td><td>${b ? esc(b.gstin || b.gstinRaw || "—") : "—"}</td><td>${t ? esc(t.gstin) : "—"}</td><td>${res("gstin")}</td></tr>
+      <tr><td>Supplier name (not used to match)</td><td>${b ? esc(b.name) : "—"}</td><td>${t ? esc(t.name) : "—"}</td><td>${b && t ? (nameKey(b.name) === nameKey(t.name) ? "Same" : "Differs · ignored") : "—"}</td></tr>
+      <tr><td>Invoice number</td><td>${b ? esc(b.inv) : "—"}</td><td>${t ? esc(t.inv) : "—"}</td><td>${res("inv")}</td></tr>
+      <tr><td>Invoice date</td><td>${b ? fullDate(b.ms) : "—"}</td><td>${t ? fullDate(t.ms) : "—"}</td><td>${res("date")}</td></tr>
+      <tr><td>Taxable value</td><td>${b ? inr(b.taxable) : "—"}</td><td>${t ? inr(t.taxable) : "—"}</td><td>${res("v", b && b.taxable, t && t.taxable)}</td></tr>
+      <tr><td>GST amount</td><td>${b ? inr(b.tax) : "—"}</td><td>${t ? inr(t.tax) : "—"}</td><td>${res("v", b && b.tax, t && t.tax)}</td></tr></table></div></div>
+  <div class="card"><p class="lbl">Why the agent flagged this ${num_(2)}</p>
+    ${why.map(w => `<p style="margin:0 0 10px">${esc(w)}</p>`).join("")}
+    <ol class="small" style="margin:6px 0 12px">${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+    <p class="b" style="margin:0">Confidence: ${esc(conf)}</p></div>
+  <div class="card"><p class="lbl">Identity check ${num_(3)}</p>
+    <p style="margin:0">Matched on <b>GSTIN only</b>. ${r.b && r.b.gstin && checkGstin(r.b.gstin).ok ? `GSTIN ${esc(r.b.gstin)} is valid (format and check digit). PAN: ${esc(pan(r.b.gstin))}, state code ${esc(r.b.gstin.slice(0, 2))}.` : r.t ? `GSTIN ${esc(r.t.gstin)} (from GSTR-2B).` : ""}</p>
+    ${r.sameName && r.sameName.length ? `<div class="warnbox">“${esc(x.name)}” is also the name of ${r.sameName.map(esc).join(", ")}. Different GSTIN, different firm — kept apart.</div>` : ""}</div>
+  ${b ? `<div class="card"><p class="lbl">Decision for this month ${num_(4)}</p>
+    <div class="decide" role="radiogroup">
+      <button class="opt" role="radio" data-dec="claim" aria-checked="${dec === "claim"}"><span class="dot"></span><span><b>Claim ${inr(base)}</b><br><span class="small">${r.status === "mismatch" ? `Take what 2B supports; defer ${inr(b.tax - base)}` : base ? "Claim as booked" : "Nothing claimable yet"}</span></span></button>
+      <button class="opt" role="radio" data-dec="defer" aria-checked="${dec === "defer"}"><span class="dot"></span><span><b>Defer all</b><br><span class="small">Wait for the supplier to fix it</span></span></button>
+      <button class="opt" role="radio" data-dec="resolved" aria-checked="${dec === "resolved"}"><span class="dot"></span><span><b>Mark resolved</b><br><span class="small">Fixed outside LedgerLens; claim ${inr(b.tax)}</span></span></button></div>
+    <div class="actions" style="justify-content:flex-end"><button class="btn" data-act="save-dec" data-id="${r.id}">Save decision</button>
+      ${["mismatch","missing2b","wronggstin","invalid"].includes(r.status) ? `<button class="btn dark" data-go="suppliers/${esc(g)}">Draft email to supplier →</button>` : ""}</div></div>` : ""}
+  <div class="card"><p class="lbl">Supplier history ${num_(5)}</p>
+    ${hist ? `<div class="bars">${hist.map(h => `<div class="bar${h !== "ok" ? " issue" : ""}" title="${h}"></div>`).join("")}${m6.map(m => `<div class="m">${m}</div>`).join("")}</div>
+    <p class="small" style="margin:0">${hist.filter(h => h !== "ok").length} issue month(s) in the last 6 · dark = late or wrong filing</p>` : `<p class="small" style="margin:0">No history for this GSTIN yet: it is new to your books.</p>`}</div>`;
+}
+
+let curSup = null;
+function vSuppliers(want){
+  const Q = supplierQueue();
+  if (want) curSup = want;
+  if (!Q.find(s => s.g === curSup)) curSup = Q[0] ? Q[0].g : null;
+  const s = Q.find(x => x.g === curSup);
+  const polite = Q.filter(x => (S.tone[x.g] || x.auto) === "Polite" && x.email && x.risk <= 10000 && !S.mail[x.g]);
+  const left = Q.filter(x => !S.mail[x.g]).length;
+  if (!s) return `<div class="head"><div><h1>Supplier follow-ups</h1><p class="sub">No supplier needs chasing this month.</p></div><button class="btn dark" data-go="report">Continue to report →</button></div>`;
+  const tone = S.tone[s.g] || s.auto, d = draft(s, tone), body = S.edits[s.g + "|" + tone] || d.body, done = S.mail[s.g];
+  return `
+  <div class="head"><div><h1>Supplier follow-ups</h1><p class="sub">${Q.length} drafts · ${left} waiting · nothing is sent until you approve it</p></div>
+    <div class="actions">${num_(5)}<button class="btn" data-act="bulk"${polite.length ? "" : " disabled"}>Approve polite reminders (${polite.length})</button><button class="btn dark" data-go="report">Continue to report →</button></div></div>
+  <div class="q">
+    <div class="card queue"><div class="qh"><span class="lbl" style="margin:0">Drafts by ITC at risk</span>${num_(1)}</div>
+      ${Q.map(x => `<button class="qi" data-sup="${esc(x.g)}"${x.g === s.g ? ' aria-current="true"' : ""}><span class="t"><span>${esc(x.name)}</span><span>${inr(x.risk)}</span></span>
+        <span class="small">${x.rows.length} invoice${x.rows.length > 1 ? "s" : ""} · ${LABEL[x.type].toLowerCase().replace("gstin","GSTIN").replace("2b","2B")} · ${S.tone[x.g] || x.auto}${S.mail[x.g] ? ` · <b>${S.mail[x.g]}</b>` : ""}</span><br><span class="small">${esc(x.g)}</span></button>`).join("")}</div>
+    <div class="card"><p class="lbl">Draft email ${num_(2)}</p>
+      <div class="tones">Tone ${["Polite","Firm","Last warning"].map(t => `<button data-tone="${t}" aria-pressed="${tone === t}">${t}</button>`).join("")}</div>
+      <div class="mrow"><span class="k">To</span>${s.email ? `<span>${esc(s.email)} ${done ? "" : `<button class="btn small" data-act="changemail">Change</button>`}</span>` : `<span><span class="er">No email on file for ${esc(s.g)}.</span> <input type="email" id="addmail" placeholder="Add supplier email" style="max-width:320px;margin-top:6px"> <button class="btn small" data-act="addmail">Save</button></span>`}</div>
+      <div class="mrow"><span class="k">Subject</span><span>${esc(d.subj)}</span></div>
+      ${S.editing === s.g ? `<textarea id="bodyedit" aria-label="Email text">${esc(body)}</textarea>` : `<div class="body">${esc(body)}</div>`}
+      <div class="why">${num_(3)}<span>Why ${esc(tone)}: ${tone === s.auto ? esc(s.why) : "you chose this tone instead of the agent’s " + esc(s.auto) + " (" + esc(s.why) + ")"}</span></div>
+      <div class="actions" style="justify-content:flex-end;margin-top:18px">${num_(4)}
+        ${done ? `<span class="b">${esc(done)}</span><button class="btn" data-act="undo">Undo</button>` : `
+        <button class="btn" data-act="skip">Skip</button>
+        ${S.editing === s.g ? `<button class="btn" data-act="save-edit">Save text</button>` : `<button class="btn" data-act="edit">Edit</button>`}
+        <button class="btn dark" data-act="approve"${s.email ? "" : " disabled title=\"Add an email first\""}>Approve &amp; send</button>`}</div>
+      ${done ? "" : `<p class="small" style="text-align:right">To really send: <a href="../club/login.html" target="_top">sign in</a> first, and use <b>Change</b> to enter your own address. Sample .example addresses are never sent.</p>`}
+      ${done && done.startsWith("Sent") ? `<p class="small" style="text-align:right">Sent to ${esc(s.email)}. Replies go to the address you are signed in with.</p>` : ""}${done && done.startsWith("Approved") ? `<p class="small" style="text-align:right">Approved but not sent: ${esc(S.mailNote[s.g] || "email sending is not connected")}.</p>` : ""}</div></div>`;
+}
+
+function vReport(){
+  const st = stats(), rows = S.run.rows, Q = supplierQueue(), P = periodName(S.period);
+  const cats = [["Matched",["matched","fuzzy"]],["Amount mismatch",["mismatch"]],["Missing in GSTR-2B",["missing2b"]],["Wrong GSTIN",["wronggstin"]],["Invalid GSTIN in books",["invalid"]],["Duplicate in books",["duplicate"]],["Missing in books (review)",["missingbooks"]]];
+  const line = cats.map(([l, ks]) => { const rs = rows.filter(r => ks.includes(r.status)); return { l, n:rs.length, c:rs.reduce((s, r) => s + amounts(r).claim, 0), d:rs.reduce((s, r) => s + amounts(r).risk, 0) }; }).filter(x => x.n);
+  const T = line.reduce((a, x) => ({ n:a.n + x.n, c:a.c + x.c, d:a.d + x.d }), { n:0, c:0, d:0 });
+  const ties = Math.abs(T.c - st.claim) < 1 && Math.abs(T.d - st.risk) < 1;
+  const contacted = Object.values(S.mail).filter(v => /^(Approved|Sent)/.test(v)).length;
+  const nb = st.c.missingbooks || 0, inv = st.c.invalid || 0, wr = st.c.wronggstin || 0, dup = st.c.duplicate || 0;
+  const clash = [...new Set(rows.filter(r => r.sameName.length).map(supName))];
+  const agent = [];
+  if (nb) agent.push(`${nb} invoice(s) appear in 2B but not in your books — check whether these purchases were received before booking them.`);
+  if (wr || inv) agent.push(`${wr + inv} invoice(s) have a GSTIN problem (filed under another registration, or an invalid GSTIN in your books). They are not claimed until the GSTIN is confirmed.`);
+  if (dup) agent.push(`${dup} duplicate entr${dup > 1 ? "ies" : "y"} in your books ${dup > 1 ? "were" : "was"} left out so the same credit isn’t claimed twice.`);
+  if (clash.length) agent.push(`${clash.join(", ")}: the same name is used by different GSTINs. They were treated as separate suppliers.`);
+  agent.push("Deferred credit can be claimed once suppliers correct their filings.");
+  const ready = S.reviewer.trim() && S.agreed;
+  return `
+  <div class="head"><h1>ITC summary report ${num_(1)}</h1></div>
+  <div class="card rep">
+    <div class="rep-h"><div><h2>Input Tax Credit Summary — ${P}</h2><p class="small" style="margin:4px 0 0">${esc(COMPANY.name)} · ${esc(COMPANY.gstin)}</p></div>
+      <div class="small" style="text-align:right">Prepared by LedgerLens<br>Status: ${S.approval ? `Approved by ${esc(S.approval.by)} on ${esc(S.approval.at)}` : "Draft — awaiting approval"}</div></div>
+    <div class="k3">
+      <div class="kpi"><div class="k">Claim this month</div><div class="v">${inr(st.claim)}</div></div>
+      <div class="kpi"><div class="k">Defer (at risk)</div><div class="v">${inr(st.risk)}</div></div>
+      <div class="kpi"><div class="k">Suppliers contacted</div><div class="v">${contacted}</div><div class="s">of ${Q.length} drafts approved</div></div></div>
+    <p class="lbl">By category ${num_(2)}<span class="grow"></span><span class="${ties ? "ok" : "er"}" style="text-transform:none">${ties ? "✓ Totals match the dashboard" : "✕ Totals don’t match the dashboard"}</span></p>
+    <div class="tbl"><table><tr><th>Category</th><th class="num">Invoices</th><th class="num">ITC claimable</th><th class="num">ITC deferred</th></tr>
+      ${line.map(x => `<tr><td>${x.l}</td><td class="num">${x.n}</td><td class="num">${x.c ? inr(x.c) : "—"}</td><td class="num">${x.d ? inr(x.d) : "—"}</td></tr>`).join("")}
+      <tr class="tot"><td>Total</td><td class="num">${T.n}</td><td class="num">${inr(T.c)}</td><td class="num">${inr(T.d)}</td></tr></table></div>
+    <div class="cols2"><div><p class="lbl">Top suppliers to chase ${num_(3)}</p><ol>${Q.slice(0, 3).map(s => `<li>${esc(s.name)} — ${inr(s.risk)}${issueMonthsFor(s.g) >= 3 ? ` (late ${issueMonthsFor(s.g)} months)` : ""}<br><span class="small">${esc(s.g)}</span></li>`).join("")}</ol></div>
+      <div><p class="lbl">Agent notes ${num_(4)}</p>${agent.map(a => `<p style="margin:0 0 8px">${esc(a)}</p>`).join("")}</div></div>
+    <p class="disc">Academic prototype on synthetic data. Not tax advice; verify before filing GSTR-3B.</p></div>
+  <div class="card no-print"><p class="lbl">Review &amp; approve ${num_(5)}</p>
+    <label class="small" for="rev">Reviewer</label>
+    <div class="row" style="margin-top:6px;flex-wrap:wrap"><input type="text" id="rev" placeholder="CA / owner name" value="${esc(S.reviewer)}" style="max-width:340px"${S.approval ? " disabled" : ""}>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="agree"${S.agreed ? " checked" : ""}${S.approval ? " disabled" : ""}> I’ve checked the deferred items and agree with the claim amount</label></div>
+    <div class="actions" style="justify-content:flex-end;margin-top:18px">
+      ${S.approval ? "" : `<span class="small">${ready ? "" : "Enter a reviewer and tick the box to approve. Downloads unlock after approval."}</span>`}
+      <button class="btn" data-act="pdf"${S.approval ? "" : " disabled"}>Download PDF</button>
+      <button class="btn" data-act="xls-report"${S.approval ? "" : " disabled"}>Download Excel</button>
+      ${S.approval ? `<button class="btn" data-act="unapprove">Reopen</button>` : `<button class="btn dark" data-act="approve-report"${ready ? "" : " disabled"}>Approve report</button>`}</div>
+    ${S.approval ? `<p class="small">Approval log: ${S.approval.log.map(esc).join(" · ")}</p>` : ""}</div>`;
+}
+
+/* ---------- routing ---------- */
+function ensureRun(){ if (S.run) return; loadSample(); S.run = reconcile(); }
+function go(hash){ location.hash = hash; }
+function render(){
+  const h = decodeURIComponent(location.hash.slice(1)) || "upload";
+  const [screen, arg] = [h.split("/")[0], h.split("/").slice(1).join("/")];
+  $("#co").textContent = `${COMPANY.name} · ${COMPANY.gstin}`;
+  if (screen !== "upload") ensureRun(); else if (arg === "sample" && !S.reg) loadSample();
+  let html, step = screen, note = screen;
+  if (screen === "reconcile") html = vReconcile();
+  else if (screen === "invoice"){ html = vDetail(+arg); step = "reconcile"; note = "detail"; }
+  else if (screen === "suppliers") html = vSuppliers(arg || null);
+  else if (screen === "report") html = vReport();
+  else { html = vUpload(); step = note = "upload"; }
+  $("#main").innerHTML = html; setStep(step); notes(note);
+}
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+
+/* ---------- demos ---------- */
+function switchDemo(key){
+  if (!DEMOS[key]) return;
+  S.demo = key; COMPANY = DEMOS[key].company;
+  Object.assign(S, { reg:null, g2b:null, run:null, filter:"issues", q:"", shown:25, decisions:{}, mail:{}, mailNote:{}, tone:{}, edits:{}, emails:{}, editing:null, reviewer:"", agreed:false, approval:null, answer:null, problem:"" });
+  try { const u = new URL(location.href); u.searchParams.set("demo", key); history.replaceState(null, "", u); } catch {}
+}
+
+/* ---------- files ---------- */
+function loadSample(problem){
+  S.regName = "purchase_register_nov.csv"; S.g2bName = "GSTR2B_" + COMPANY.gstin + "_112026.json"; S.regErr = S.g2bErr = "";
+  const SAMPLE = sampleFor(S.demo); let csv = SAMPLE.csv, json = SAMPLE.json;
+  if (problem === "company") json = json.replace(COMPANY.gstin, mkGstin("24", "AAACM9911P"));
+  if (problem === "month") json = json.replace('"rtnprd": "112026"', '"rtnprd": "102026"');
+  if (problem === "nogstin") csv = csv.replace("Party GSTIN", "Ref");
+  if (problem === "notjson"){ json = "Gstin,Invoice\n" + COMPANY.gstin + ",1"; S.g2bName = "gstr2b.csv"; }
+  readReg(csv); read2B(json);
+}
+function readReg(text){ try { S.reg = parseRegister(text); S.regErr = ""; } catch (e){ S.reg = null; S.regErr = e.message; } }
+function read2B(text){ try { S.g2b = parse2B(text); S.g2bErr = ""; adoptCompany(S.g2b.gstin); } catch (e){ S.g2b = null; S.g2bErr = e.message; } }
+// An uploaded 2B for one of the sample businesses makes that business the company,
+// with its supplier emails and history, so downloaded sample files run like the built-in demos.
+function adoptCompany(gstin){
+  const key = Object.keys(DEMOS).find(k => DEMOS[k].company.gstin === gstin);
+  if (!key || key === S.demo) return;
+  sampleFor(key); S.demo = key; COMPANY = DEMOS[key].company;
+  try { const u = new URL(location.href); u.searchParams.set("demo", key); history.replaceState(null, "", u); } catch {}
+}
+function takeFile(kind, file){
+  if (!file) return;
+  if (kind === "reg"){ S.regName = file.name;
+    if (/\.(xlsx|xls|xml)$/i.test(file.name)){ S.reg = null; S.regErr = `${file.name} is an Excel or Tally file. Save it as CSV (File › Save As › CSV) and upload that: this prototype reads CSV.`; render(); return; } }
+  else S.g2bName = file.name;
+  const fr = new FileReader();
+  fr.onload = () => { kind === "reg" ? readReg(String(fr.result)) : read2B(String(fr.result)); S.run = null; render(); };
+  fr.onerror = () => { (kind === "reg") ? (S.regErr = "Could not read the file.") : (S.g2bErr = "Could not read the file."); render(); };
+  fr.readAsText(file);
+}
+
+/* ---------- events ---------- */
+
+/* ---------- saving each run to the signed-in user's account (Supabase, owner-only) ---------- */
+async function saveRun(){
+  if (!window.LL_db || !S.run) return;
+  const st = stats(), co = COMPANY && S.g2b && COMPANY.gstin === S.g2b.gstin ? COMPANY.name : null;
+  const rows = S.run.rows.slice(0, 5000).map(r => { const x = r.b || r.t; return [r.status, supG(r), x.inv, isNaN(x.ms) ? null : new Date(x.ms).toISOString().slice(0, 10), r.b ? r.b.taxable : null, r.b ? r.b.tax : null, r.t ? r.t.taxable : null, r.t ? r.t.tax : null]; });
+  const saved = await window.LL_db("reconciliation_runs", { company_name:co, company_gstin:S.g2b ? S.g2b.gstin : null, period:S.period, books_count:S.run.books, g2b_count:S.run.g2b,
+    summary:{ counts:st.c, claim:Math.round(st.claim), risk:Math.round(st.risk), suppliers_to_chase:st.sups, columns:["status","gstin","invoice","date","books_taxable","books_tax","2b_taxable","2b_tax"] }, rows });
+  if (saved && saved.id){ S.runId = saved.id; toast("Run saved to your account."); }
+}
+
+/* ---------- sending supplier emails (needs sign-in and /api/send-email; otherwise approvals are only logged) ---------- */
+const hhmm = () => new Date().toLocaleTimeString("en-IN", { hour:"2-digit", minute:"2-digit" });
+async function sendSupplierMail(s){
+  const tone = S.tone[s.g] || s.auto, d = draft(s, tone), body = S.edits[s.g + "|" + tone] || d.body;
+  if (/\.(example|test|invalid|localhost)$/i.test(s.email.split("@")[1] || "")) return { ok:false, soft:true, why:"sample address, not a real mailbox" };
+  const token = window.LL_getToken ? await window.LL_getToken() : null;
+  if (!token) return { ok:false, soft:true, why:"sign in to send for real" };
+  try {
+    const r = await fetch("/api/send-email", { method:"POST", headers:{ "content-type":"application/json", authorization:"Bearer " + token }, body:JSON.stringify({ to:s.email, subject:d.subj, body, run_id:S.runId || null, supplier_gstin:s.g }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) return { ok:true };
+    return { ok:false, soft:r.status === 503 || r.status === 404, why:j.error || ("the mail service answered " + r.status) };
+  } catch { return { ok:false, soft:true, why:"could not reach the mail service" }; }
+}
+async function approveOne(g){
+  const s = supplierQueue().find(x => x.g === g); if (!s) return;
+  S.editing = null; const r = await sendSupplierMail(s);
+  if (r.ok){ S.mail[g] = "Sent " + hhmm(); delete S.mailNote[g]; toast("Email sent to " + s.email + "."); }
+  else if (r.soft){ S.mail[g] = "Approved " + hhmm(); S.mailNote[g] = r.why; toast("Approved, not sent: " + r.why + "."); }
+  else { toast("Not sent: " + r.why); render(); return; }
+  const nx = supplierQueue().find(x => !S.mail[x.g]); if (nx) go("suppliers/" + nx.g); else render();
+}
+async function bulkSend(Q){
+  let sent = 0, logged = 0, failed = 0;
+  for (const s of Q){ const r = await sendSupplierMail(s);
+    if (r.ok){ S.mail[s.g] = "Sent " + hhmm(); sent++; } else if (r.soft){ S.mail[s.g] = "Approved " + hhmm(); S.mailNote[s.g] = r.why; logged++; } else failed++; }
+  toast(`${sent} sent, ${logged} approved but not sent` + (failed ? `, ${failed} failed (still waiting)` : "") + "."); render();
+}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-go],[data-act],[data-open],[data-filter],[data-sup],[data-tone],[data-dec]"); if (!el) return;
+  if (el.dataset.go !== undefined){ go(el.dataset.go); return; }
+  if (el.dataset.open){ go("invoice/" + el.dataset.open); return; }
+  if (el.dataset.filter){ S.filter = el.dataset.filter; S.shown = 25; render(); return; }
+  if (el.dataset.sup){ curSup = el.dataset.sup; S.editing = null; go("suppliers/" + el.dataset.sup); return; }
+  if (el.dataset.tone){ S.tone[curSup] = el.dataset.tone; S.editing = null; render(); return; }
+  if (el.dataset.dec){ document.querySelectorAll("[data-dec]").forEach(b => b.setAttribute("aria-checked", b === el)); return; }
+  const a = el.dataset.act;
+  if (a === "sample"){ loadSample(); S.run = null; render(); toast("Sample files loaded. Check the results, then run."); }
+  else if (a === "dl-sample"){ const SAMPLE = sampleFor(S.demo); download("purchase_register_nov.csv", SAMPLE.csv, "text/csv"); setTimeout(() => download("GSTR2B_" + COMPANY.gstin + "_112026.json", SAMPLE.json, "application/json"), 300); }
+  else if (a === "run"){ if (!canRun()) return; S.run = reconcile(); S.decisions = {}; S.mail = {}; S.mailNote = {}; S.approval = null; S.answer = null; S.runId = null; go("reconcile"); saveRun(); }
+  else if (a === "rerun"){ S.run = reconcile(); render(); toast("Re-ran with the current rules. Your decisions were kept."); }
+  else if (a === "more"){ S.shown += 50; render(); }
+  else if (a === "xls" || a === "xls-report"){
+    const lines = [["Supplier","GSTIN","Invoice (books)","Invoice (2B)","Date","Books value","2B value","Status","ITC claimable","ITC at risk","Agent suggests"]]
+      .concat(S.run.rows.map(r => { const x = r.b || r.t, am = amounts(r); return [supName(r), supG(r), r.b ? r.b.inv : "", r.t ? r.t.inv : "", fullDate(x.ms), r.b ? r.b.value : "", r.t ? r.t.value : "", LABEL[r.status], am.claim, am.risk, suggestion(r)]; }));
+    download(`ledgerlens_${S.period}.csv`, "﻿" + lines.map(l => l.map(csvCell).join(",")).join("\n"), "text/csv"); }
+  else if (a === "save-dec"){ const ch = document.querySelector("[data-dec][aria-checked=true]"); if (ch){ S.decisions[+el.dataset.id] = ch.dataset.dec; toast("Decision saved."); render(); } }
+  else if (a === "bulk"){ const Q = supplierQueue().filter(x => (S.tone[x.g] || x.auto) === "Polite" && x.email && x.risk <= 10000 && !S.mail[x.g]); bulkSend(Q); }
+  else if (a === "approve"){ approveOne(curSup); }
+  else if (a === "skip"){ S.mail[curSup] = "Skipped"; const nx = supplierQueue().find(x => !S.mail[x.g]); if (nx) go("suppliers/" + nx.g); else render(); }
+  else if (a === "undo"){ delete S.mail[curSup]; render(); }
+  else if (a === "edit"){ S.editing = curSup; render(); }
+  else if (a === "save-edit"){ const s = supplierQueue().find(x => x.g === curSup); S.edits[curSup + "|" + (S.tone[curSup] || s.auto)] = $("#bodyedit").value; S.editing = null; render(); }
+  else if (a === "changemail"){ const s = supplierQueue().find(x => x.g === curSup); const v = (prompt("Send this email to which address?", s ? s.email : "") || "").trim(); if (!v) return; if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ toast("That doesn’t look like an email address."); return; } S.emails[curSup] = v; render(); }
+  else if (a === "addmail"){ const v = $("#addmail").value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ toast("That doesn’t look like an email address."); return; } S.emails[curSup] = v; render(); }
+  else if (a === "approve-report"){ if (!(S.reviewer.trim() && S.agreed)) return; const at = new Date().toLocaleString("en-IN"); S.approval = { by:S.reviewer.trim(), at, log:[`Approved by ${S.reviewer.trim()} at ${at}`] }; render(); toast("Report approved. Downloads unlocked."); }
+  else if (a === "unapprove"){ S.approval = null; render(); }
+  else if (a === "pdf"){ window.print(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("tr[data-open]")) go("invoice/" + e.target.dataset.open); });
+document.addEventListener("submit", e => { if (e.target.dataset.form === "ask"){ e.preventDefault(); const q = $("#askq").value.trim(); if (!q) return; S.answer = ask(q); $("#ans").textContent = S.answer; } });
+document.addEventListener("input", e => {
+  if (e.target.id === "q"){ S.q = e.target.value; S.shown = 25; const pos = e.target.selectionStart; render(); const q = $("#q"); q.focus(); q.setSelectionRange(pos, pos); }
+  if (e.target.dataset.rule){ const v = +e.target.value; if (!isNaN(v)) S.rules[e.target.dataset.rule] = v; }
+  if (e.target.id === "rev"){ S.reviewer = e.target.value; const btn = document.querySelector('[data-act="approve-report"]'); if (btn) btn.disabled = !(S.reviewer.trim() && S.agreed); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "period"){ S.period = e.target.value; S.run = null; render(); }
+  if (e.target.id === "demo"){ switchDemo(e.target.value); loadSample(); render(); toast("Loaded " + DEMOS[S.demo].company.name + ". Run the reconciliation to see it."); }
+  if (e.target.id === "problem" && e.target.value){ loadSample(e.target.value); S.run = null; render(); toast("Loaded a problem file. See the upload checks."); }
+  if (e.target.dataset.file){ takeFile(e.target.dataset.file, e.target.files[0]); }
+  if (e.target.id === "agree"){ S.agreed = e.target.checked; render(); }
+});
+document.addEventListener("dragover", e => { const d = e.target.closest("[data-drop]"); if (d){ e.preventDefault(); d.classList.add("over"); } });
+document.addEventListener("dragleave", e => { const d = e.target.closest("[data-drop]"); if (d) d.classList.remove("over"); });
+document.addEventListener("drop", e => { const d = e.target.closest("[data-drop]"); if (d){ e.preventDefault(); takeFile(d.dataset.drop, e.dataTransfer.files[0]); } });
+
+render();
+</script>
+<script type="module">
+  // Gives the page the signed-in user's access token (from the shared Supabase client) so it can call /api/send-email.
+  import { getClient } from "../js/auth.js";
+  import { SUPABASE_URL, SUPABASE_ANON_KEY } from "../js/config.js";
+  window.LL_db = async (table, row) => {
+    const c = await getClient(); if (!c) return null;
+    const { data } = await c.auth.getSession(); if (!data.session) return null;
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, { method: "POST", headers: { apikey: SUPABASE_ANON_KEY, authorization: `Bearer ${data.session.access_token}`, "content-type": "application/json", prefer: "return=representation" }, body: JSON.stringify(row) });
+      return r.ok ? (await r.json())[0] : null;
+    } catch { return null; }
+  };
+  window.LL_getToken = async () => { const c = await getClient(); if (!c) return null; const { data } = await c.auth.getSession(); return data.session ? data.session.access_token : null; };
+</script>
+</body>
+</html>

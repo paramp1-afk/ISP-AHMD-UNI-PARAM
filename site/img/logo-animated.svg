@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LedgerLens logo">
+  <!-- the logo as a shuffle: the front panel swings round to the back while the two behind step forward.
+       .out and .in are one travelling panel, drawn above the stack on its way out and below it on its way in.
+       Every pass ends exactly as it began, so the loop has no seam. -->
+  <style>
+    rect { animation: 3.2s cubic-bezier(.45,0,.3,1) infinite; }
+    .in { transform: translate(43px,21px); fill: #94591f; animation-name: in; opacity: 0; }
+    .back { transform: translate(43px,21px); fill: #94591f; animation-name: back; }
+    .mid { transform: translate(32px,32px); fill: #e0a24f; fill-opacity: .88; animation-name: mid; }
+    .out { transform: translate(21px,43px); fill: #ffe3ac; fill-opacity: .9; animation-name: out; }
+    @keyframes out {
+      0%, 36% { transform: translate(21px,43px); fill: #ffe3ac; fill-opacity: .9; opacity: 1; animation-timing-function: cubic-bezier(.5,0,.8,.6); }
+      58% { transform: translate(54px,54px) scale(.5); fill: #c98a3c; fill-opacity: 1; opacity: 1; animation-timing-function: step-end; }
+      58.01%, 100% { transform: translate(54px,54px) scale(.5); fill: #c98a3c; opacity: 0; }
+    }
+    @keyframes in {
+      0%, 57.99% { transform: translate(54px,54px) scale(.5); fill: #c98a3c; opacity: 0; animation-timing-function: step-end; }
+      58% { transform: translate(54px,54px) scale(.5); fill: #c98a3c; opacity: 1; animation-timing-function: cubic-bezier(.2,.4,.4,1); }
+      82%, 100% { transform: translate(43px,21px); fill: #94591f; opacity: 1; }
+    }
+    @keyframes back { 0%, 42% { transform: translate(43px,21px); fill: #94591f; fill-opacity: 1; } 82%, 100% { transform: translate(32px,32px); fill: #e0a24f; fill-opacity: .88; } }
+    @keyframes mid { 0%, 42% { transform: translate(32px,32px); fill: #e0a24f; fill-opacity: .88; } 82%, 100% { transform: translate(21px,43px); fill: #ffe3ac; fill-opacity: .9; } }
+    @media (prefers-reduced-motion: reduce) { rect { animation: none; } }
+  </style>
+  <rect class="in" x="-17" y="-17" width="34" height="34" rx="10"/>
+  <rect class="back" x="-17" y="-17" width="34" height="34" rx="10"/>
+  <rect class="mid" x="-17" y="-17" width="34" height="34" rx="10"/>
+  <rect class="out" x="-17" y="-17" width="34" height="34" rx="10"/>
+</svg>

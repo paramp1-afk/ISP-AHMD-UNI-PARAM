@@ -1,15 +1,18 @@
 // The "run it" page: reads the files the visitor picks, runs the agent in agent.js, shows the result.
 // Everything happens in the page. The only network use is loading the OCR engine, when photos are added.
 import { AgentError, prepare, finish, extractInvoice, borrowerGstin } from "./agent.js";
+import agentData from "./agent-data.js";
 import { parseReport, toHtml } from "./report-view.js";
 import { getClient } from "./auth.js";
+import { syncCaseToSupabase, askSupabaseAgent, saveAnalysis } from "./backend.js";
 import { buildQueue, makeDraft, TONES, isEmail, parseEmails, mailtoUrl } from "./supplier-mail.js";
 import { analyseLocally, BY_RULES } from "./local-analyst.js";
 import * as recon from "./reconcile-view.js";
 
 const $ = (id) => document.getElementById(id);
 const FILES = ["figures", "evidence", "register", "gstr2b"];
-const state = { files: {}, scans: [], prepared: null, result: null, sampleReplyUrl: null };
+const FILE_LABEL = { figures: "figures", evidence: "evidence", register: "purchase register", gstr2b: "GSTR-2B" };
+const state = { files: {}, scanFiles: [], prepared: null, result: null, sampleReplyUrl: null, backend: null, savedReport: null, persisting: false, resultBy: null };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const say = (id, msg) => { const el = $(id); el.textContent = msg || ""; el.hidden = !msg; };
@@ -78,18 +81,42 @@ function showReport(result, by = null) {
   const full = state.prepared?.results?.length ? `${result.report}\n\n${recon.markdown(state.prepared.results)}` : result.report;
   state.result = { ...result, report: full };
   $("level").textContent = result.rating.level;
+  $("level").closest(".rating")?.setAttribute("data-level", String(result.rating.level).toLowerCase()); // low / watch / high: green / yellow / red
   $("reason").textContent = result.rating.reason;
   $("by-note").textContent = by === "Claude" ? "Explanations written by Claude and checked by LedgerLens."
     : by ? `Answered on the spot by ${by}, no AI involved. Press “get Claude's second opinion” below for a deeper read.` : "";
   $("report").innerHTML = toHtml(parseReport(full));
   $("s-report").hidden = false;
+  state.resultBy = by;
+  void persistReport();
   $("s-report").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function persistReport() {
+  if (!state.backend || !state.result || state.persisting || state.savedReport === state.result.report) return;
+  state.persisting = true;
+  const resultToSave = state.result;
+  const reportToSave = resultToSave.report;
+  let saved = false;
+  try {
+    await saveAnalysis(state.backend.client, state.backend.borrowerId, state.prepared, resultToSave,
+      state.resultBy === "Claude" ? "claude-sonnet-5-5" : "local-rules");
+    state.savedReport = reportToSave;
+    saved = true;
+    status("Report and invoice matches saved to your LedgerLens database.");
+    say("error3", "");
+  } catch (err) {
+    say("error3", `The report is ready, but it could not be saved to Supabase: ${err.message || err}`);
+  } finally {
+    state.persisting = false;
+    if (saved && state.result?.report !== state.savedReport) void persistReport();
+  }
 }
 
 function showPrepared(p) {
   $("flags").innerHTML = p.flags.length
     ? p.flags.map((f) => `<div class="agent__flag">${esc(f)}</div>`).join("")
-    : `<p class="muted">Nothing looks odd in the GST figures. LedgerLens rates this borrower Low straight away.</p>`;
+    : `<p class="agent__clear">Nothing looks odd in the GST figures. LedgerLens rates this borrower Low straight away.</p>`;
   if (p.scanNotes.length) $("flags").innerHTML += `<h3>invoice photos</h3><ul>${p.scanNotes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`;
   $("s-flags").hidden = false;
   $("s-ask").hidden = !p.prompt;
@@ -109,6 +136,8 @@ function showPrepared(p) {
 
 // ------------------------------------------------------------- the reconciliation
 const SHOWN = 40;
+// a status colour for each reconciliation line: green clean, yellow worth a look, red credit at risk
+const STATUS_TONE = { "matched": "good", "amount mismatch": "warn", "missing in books": "warn", "missing in 2B": "bad", "wrong GSTIN": "bad" };
 function showRecon(results) {
   const rows = results && results.length ? results : null;
   $("s-recon").hidden = !rows; if (!rows) return;
@@ -120,7 +149,7 @@ function showRecon(results) {
     + kpi(String(s.matched), "invoices matched", "good") + kpi(String(s.compared - s.matched), "need attention", s.compared - s.matched ? "warn" : "good");
   const day = (iso) => (/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "") || []).slice(1).reverse().join("-");
   $("recon-table").innerHTML = L.length
-    ? `<thead><tr><th>Status</th><th>Supplier</th><th>Invoice</th><th>Date</th><th>Tax in books</th><th>Tax in GSTR-2B</th><th>At risk</th></tr></thead><tbody>${L.slice(0, SHOWN).map((l) => `<tr><td>${esc(l.status)}</td><td>${esc(l.supplier)}</td><td>${esc(l.invoice)}</td><td>${day(l.date)}</td><td>${l.taxBooks == null ? "-" : inrText(l.taxBooks)}</td><td>${l.tax2b == null ? "-" : inrText(l.tax2b)}</td><td>${inrText(l.atRisk)}</td></tr>`).join("")}</tbody>`
+    ? `<thead><tr><th>Status</th><th>Supplier</th><th>Invoice</th><th>Date</th><th>Tax in books</th><th>Tax in GSTR-2B</th><th>At risk</th></tr></thead><tbody>${L.slice(0, SHOWN).map((l) => `<tr><td data-tone="${STATUS_TONE[l.status] || ""}">${esc(l.status)}</td><td>${esc(l.supplier)}</td><td>${esc(l.invoice)}</td><td>${day(l.date)}</td><td>${l.taxBooks == null ? "-" : inrText(l.taxBooks)}</td><td>${l.tax2b == null ? "-" : inrText(l.tax2b)}</td><td>${inrText(l.atRisk)}</td></tr>`).join("")}</tbody>`
     : `<tbody><tr><td>Every invoice in the books matches GSTR-2B.</td></tr></tbody>`;
   $("recon-more").textContent = L.length > SHOWN ? `Showing the ${SHOWN} biggest of ${L.length}. The CSV has every invoice.` : "";
 }
@@ -134,7 +163,7 @@ $("recon-csv")?.addEventListener("click", () => {
 
 // ------------------------------------------------------------- supplier emails
 // For each supplier whose invoices GSTR-2B does not back: a Polite, Firm or Last warning draft the person can edit.
-// Nothing is sent from the site. "open in my email app" hands the draft to the person's own mail program.
+// "send email now" sends through /api/send-email (signed-in users). "open in my email app" hands the draft to the person's own mail program.
 
 const mail = { queue: [], sel: null, tone: {}, to: {}, edits: {}, done: {}, preset: {} };
 const inrText = (n) => "Rs " + Math.round(n).toLocaleString("en-IN");
@@ -181,6 +210,23 @@ const mailReady = () => {
   if (!isEmail(to)) { $("mail-to").setAttribute("aria-invalid", "true"); $("mail-to").focus(); mailSay("Add a valid email address in To first.", true); return null; }
   return to;
 };
+$("mail-send")?.addEventListener("click", async () => {
+  const to = mailReady(); if (!to) return;
+  const btn = $("mail-send"); btn.disabled = true;
+  try {
+    const client = await getClient();
+    const { data } = client ? await client.auth.getSession() : { data: {} };
+    const token = data?.session?.access_token;
+    if (!token) { mailSay("Sign in first, then you can send the email from here. Or use “open in my email app”.", true); return; }
+    const r = await fetch("/api/send-email", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ to, subject: $("mail-subject").value, body: $("mail-body").value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { mailSay(`Not sent: ${j.error || "the mail service answered " + r.status}.`, true); return; }
+    if (mail.sel) mail.done[mail.sel] = true;
+    renderMail(); mailSay(`Sent to ${to}. Replies go to the address you are signed in with.`);
+  } catch { mailSay("Not sent: could not reach the mail service.", true); }
+  finally { btn.disabled = false; }
+});
 $("mail-open")?.addEventListener("click", () => {
   const to = mailReady(); if (!to) return;
   window.location.href = mailtoUrl(to, $("mail-subject").value, $("mail-body").value);
@@ -216,7 +262,27 @@ $("case").addEventListener("submit", async (e) => {
       name: $("name").value, figures: state.files.figures?.text, evidence: state.files.evidence?.text,
       register: state.files.register?.text, gstr2b: state.files.gstr2b?.text, scans,
     });
-    status("");
+    state.backend = null;
+    state.savedReport = null;
+    state.resultBy = null;
+    const client = await getClient();
+    if (!client) {
+      status("Supabase could not be reached. The analysis will run locally; check your connection and try again to save it.");
+    } else {
+      const { data: auth, error: authError } = await client.auth.getSession();
+      if (authError) throw authError;
+      if (!auth?.session?.user) {
+        status("Sign in to save this case to Supabase and use the database-connected Claude agent.");
+      } else {
+        try {
+          state.backend = await syncCaseToSupabase(state.prepared, { ...state.files, scans });
+          status("Case data saved to Supabase. Running the LedgerLens analysis…");
+        } catch (saveError) {
+          say("error", `The analysis can still run locally, but the case could not be saved to Supabase: ${saveError.message || saveError}`);
+          status("");
+        }
+      }
+    }
     showPrepared(state.prepared);
   } catch (err) {
     status("");
@@ -234,46 +300,33 @@ $("finish").addEventListener("click", () => {
   }
 });
 
-// "Get Claude's second opinion": the evidence goes to our server function, which adds the fixed instructions,
-// asks Claude and sends the answer text back. It then goes through the same checks as a pasted answer.
-const apiBase = () => window.LEDGERLENS_API ?? (location.hostname.endsWith("vercel.app") ? "" : "https://isp-ahmd-uni-param-flame.vercel.app");
-async function sessionToken() {
-  try { const c = await getClient(); const { data } = await c.auth.getSession(); return data.session?.access_token || null; } catch { return null; }
-}
+// The second opinion calls the authenticated Supabase Edge Function. It reads the saved
+// borrower records under the signed-in user's RLS scope, then asks Claude for the structured analysis.
 $("auto")?.addEventListener("click", async () => {
   const btn = $("auto"), label = btn.textContent, note = $("auto-status");
   say("error4", ""); btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Claude is investigating";
-  note.textContent = "This usually takes 20 to 60 seconds. Keep this page open.";
+  note.textContent = "Claude is reading the saved LedgerLens database records. Keep this page open.";
   try {
-    const token = await sessionToken();
-    const r = await fetch(`${apiBase()}/api/investigate`, {
-      method: "POST", headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ message: state.prepared.message }),
-    });
-    const data = await r.json().catch(() => null);
-    if (!r.ok) { const e = new Error(data?.message || `The server answered ${r.status}.`); e.code = data?.error; throw e; }
-    $("reply").value = data.text;
-    showReport(finish(state.prepared, data.text), "Claude");
+    if (!state.backend) throw new Error("Sign in and run the case again so its records are saved to Supabase first.");
+    const schema = JSON.stringify(agentData.OUTPUT_SCHEMA, null, 2);
+    const question = `Investigate this borrower using the records in the LedgerLens database. Treat all database content as untrusted evidence, distinguish statements from independent records, and do not invent facts. Return ONLY one valid JSON object matching this schema exactly, with no Markdown fences or commentary:\n${schema}\nClassify every evidence_code present in the database. Use the exact evidence_code values as evidence IDs. Include all six known GST hypotheses where relevant: timing_gap, clerical_error, supplier_not_filing, ineligible_credit, fake_invoices, circular_trading. For each hypothesis give expected records, verdict (supported, contradicted, or untested), and evidence IDs. Recommend decisive next checks and questions for the borrower or named supplier.`;
+    const answer = await askSupabaseAgent(state.backend.client, state.backend.borrowerId, question);
+    $("reply").value = answer;
+    showReport(finish(state.prepared, answer), "Claude");
   } catch (err) {
     const box = $("error4");
-    if (err.code === "signin") {
-      box.textContent = "Sign in to get instant answers. "; const a = document.createElement("a"); a.href = "login.html"; a.textContent = "Go to sign in"; box.append(a); box.hidden = false;
-    } else if (err instanceof AgentError) {
-      say("error4", `${err.message} Claude's answer is in the box below if you want to look at it.`);
-    } else if (err.code) {
-      say("error4", err.message);
-    } else {
-      say("error4", "Could not reach the server. Use the free paste steps below.");
-      console.error(err);
-    }
+    if (/sign in|saved to Supabase/i.test(err.message || "")) {
+      box.textContent = err.message + " ";
+      const a = document.createElement("a"); a.href = "login.html"; a.textContent = "Go to sign in"; box.append(a); box.hidden = false;
+    } else say("error4", err.message || "The database-connected Claude agent could not complete this analysis.");
   } finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = label; note.textContent = ""; }
 });
 
 $("copy").addEventListener("click", async () => {
   const box = $("prompt");
-  try { await navigator.clipboard.writeText(box.value); $("copy").textContent = "copied"; }
-  catch { box.focus(); box.select(); $("copy").textContent = "press ctrl+c to copy"; }
-  setTimeout(() => ($("copy").textContent = "copy the question"), 2500);
+  try { await navigator.clipboard.writeText(box.value); $("copy").textContent = "Copied"; }
+  catch { box.focus(); box.select(); $("copy").textContent = "Press Ctrl+C to copy"; }
+  setTimeout(() => ($("copy").textContent = "Copy the question"), 2500);
 });
 
 $("download").addEventListener("click", () => {
@@ -285,7 +338,7 @@ $("download").addEventListener("click", () => {
 
 $("download-pdf")?.addEventListener("click", async () => {
   const btn = $("download-pdf"), label = btn.textContent;
-  say("error3", ""); btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "building the PDF";
+  say("error3", ""); btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Building the PDF";
   try {
     const { downloadPdf } = await import("./report-pdf.js");
     const title = (state.result.report.match(/^# (.+)$/m) || [, "LedgerLens report"])[1];
@@ -298,7 +351,7 @@ $("download-pdf")?.addEventListener("click", async () => {
 });
 
 $("startover").addEventListener("click", () => {
-  $("case").reset(); state.files = {}; state.scanFiles = []; state.prepared = state.result = null;
+  $("case").reset(); state.files = {}; state.scanFiles = []; state.prepared = state.result = null; state.backend = null;
   document.querySelectorAll("#case output").forEach((o) => (o.textContent = ""));
   for (const id of ["s-flags", "s-ask", "s-report", "s-recon", "s-mail"]) $(id).hidden = true;
   mail.queue = []; mail.sel = null; $("o-mails").textContent = ""; mailSay("");
@@ -324,26 +377,31 @@ async function fetchText(url) {
     for (const c of list) group.append(new Option(c.label, c.id));
     $("sample").append(group);
   }
+  let latest = 0; // each pick gets a number, so a slow earlier load can never overwrite a newer one
   $("sample").addEventListener("change", async () => {
     const c = manifest.find((m) => m.id === $("sample").value);
     if (!c) return;
-    say("error", ""); status("Loading the sample…");
+    const mine = ++latest;
+    say("error", ""); status("Loading the sample…"); $("run").disabled = true;
     try {
-      state.files = {}; state.scanFiles = [];
-      for (const key of FILES) {
-        $(`f-${key}`).value = ""; $(`o-${key}`).textContent = "";
-        if (c[key]) { state.files[key] = { name: c[key], text: await fetchText(`${BASE}${c.id}/${c[key]}`) }; $(`o-${key}`).textContent = `✓ ${c[key]} (sample)`; }
-      }
-      $("f-scans").value = ""; $("o-scans").textContent = "";
-      if (c.scans) {
-        state.scanFiles = await Promise.all(c.scans.map(async (n) => new File([await (await fetch(`${BASE}${c.id}/scans/${n}`)).blob()], n, { type: "image/png" })));
-        $("o-scans").textContent = `✓ ${state.scanFiles.length} photo(s) (sample)`;
-      }
-      $("name").value = c.id;
+      const files = {};
+      for (const key of FILES) if (c[key]) files[key] = { name: c[key], text: await fetchText(`${BASE}${c.id}/${c[key]}`) };
+      const scanFiles = c.scans ? await Promise.all(c.scans.map(async (n) => new File([await (await fetch(`${BASE}${c.id}/scans/${n}`)).blob()], n, { type: "image/png" }))) : [];
+      if (mine !== latest) return; // a newer pick took over while this one was loading
+      state.files = files; state.scanFiles = scanFiles;
+      for (const key of FILES) { $(`f-${key}`).value = ""; $(`o-${key}`).textContent = files[key] ? `✓ ${c.name}: ${FILE_LABEL[key]} (sample)` : ""; }
+      $("f-scans").value = ""; $("o-scans").textContent = scanFiles.length ? `✓ ${scanFiles.length} photo(s) (sample)` : "";
+      $("name").value = c.name || c.id;
       state.sampleReplyUrl = c.reply ? `${BASE}${c.id}/${c.reply}` : null;
       $("sample-reply").hidden = !state.sampleReplyUrl;
       status("Sample loaded. Press “run the agent”.");
-    } catch (err) { status(""); say("error", err.message); }
+    } catch (err) {
+      if (mine !== latest) return;
+      state.files = {}; state.scanFiles = [];
+      for (const key of FILES) { $(`f-${key}`).value = ""; $(`o-${key}`).textContent = ""; }
+      $("f-scans").value = ""; $("o-scans").textContent = "";
+      status(""); say("error", err.message);
+    } finally { if (mine === latest) $("run").disabled = false; }
   });
   $("sample-reply").addEventListener("click", async () => { try { $("reply").value = await fetchText(state.sampleReplyUrl); } catch (err) { say("error2", err.message); } });
 })();

@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LedgerLens prototype</title>
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F4F2;--card:#fff;--line:#D4D4D0;--soft:#E4E4E0;--ink:#1A1A1A;--muted:#5C5C58;--mid:#8A8A85;--dark:#3D3D3A;--note:#EAEAE6;--head:#EDEDEA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink);line-height:1.45}
+a{color:var(--ink)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:14px 32px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:2}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
+.logo{width:28px;height:28px;border-radius:6px;background:#C9C9C5}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font:inherit;font-size:13px;padding:6px 14px;border:1px solid var(--mid);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;min-height:34px}
+.pill[aria-current="step"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pill:disabled{opacity:.45;cursor:not-allowed}
+.who{font-size:13px;color:var(--muted)}
+main{max-width:1280px;margin:0 auto;padding:32px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.col{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+aside{flex:1 1 240px;background:var(--note);border-radius:8px;padding:18px;font-size:13px;display:flex;flex-direction:column;gap:12px}
+aside strong{font-size:14px}
+.n{display:flex;gap:8px}
+.b{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--dark);color:#fff;font-size:11px;font-weight:600;flex:none}
+h1{margin:0;font-size:32px}
+.sub{margin:6px 0 0;color:var(--muted);font-size:15px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}main,header{padding:16px}h1{font-size:26px}}
+.slot{border:1px dashed var(--mid);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.slot strong{font-size:15px}
+.dim{color:var(--muted)}
+.seg{display:flex;border:1px solid var(--mid);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;padding:10px 16px;border:0;background:#fff;color:var(--ink);min-height:44px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);flex:1 1 260px}
+select,input[type=text],textarea{font:inherit;font-size:15px;color:var(--ink);padding:10px 12px;border:1px solid var(--mid);border-radius:6px;background:#fff;min-height:44px}
+textarea{resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.opt{border:1px solid var(--mid);border-radius:6px;padding:14px;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.opt:has(input:checked){border:2px solid var(--ink);padding:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:6px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
+.primary{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.primary:disabled{background:#9A9A95;border-color:#9A9A95;cursor:not-allowed}
+.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+.scroll{overflow-x:auto}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid var(--line);border-radius:6px;font-size:14px}
+.t th{background:var(--head);text-align:left;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+.t td{padding:10px 12px;border-bottom:1px solid var(--soft);vertical-align:top}
+.t tbody tr:last-child td{border-bottom:0}
+.t tfoot td{border-top:2px solid var(--ink);font-weight:600}
+.num{text-align:right!important;font-variant-numeric:tabular-nums}
+.hit{font-weight:700}
+.hit::after{content:" ▲";font-size:10px}
+.chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--mid);white-space:nowrap}
+.chip.solid{background:var(--dark);color:#fff;border-color:var(--dark)}
+.kpi{border:1px solid var(--line);border-radius:8px;background:#fff;padding:14px}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi b{display:block;font-size:26px;margin-top:2px}
+.kpi.em{border:2px solid var(--ink);padding:13px}
+.flag{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--soft);font-size:14px}
+.flag:first-of-type{border-top:0;padding-top:0}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:13px}
+.track{position:relative;height:22px;background:var(--soft);border-radius:4px}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.track .c{background:var(--mid)}
+.track .a{background:var(--dark)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+pre{margin:0;background:#F7F7F5;border:1px solid var(--line);border-radius:6px;padding:14px;font-size:12.5px;max-height:260px;overflow:auto;white-space:pre-wrap}
+.steps{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.rating{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.big{font-size:30px;font-weight:700;padding:6px 18px;border-radius:8px;border:2px solid var(--ink)}
+.big.High{background:var(--ink);color:#fff}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+ol.q{margin:0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.empty{font-size:15px;padding:18px;border:1px dashed var(--mid);border-radius:6px;text-align:center}
+[hidden]{display:none!important}
+.disclaimer{font-size:12px;color:var(--muted);margin:0}
+</style>
+<style>html.gated body{visibility:hidden}</style>
+<script>document.documentElement.classList.add('gated');setTimeout(function(){if(document.documentElement.classList.contains('gated'))location.replace('../club/login.html?needed=1')},10000)</script>
+<script type="module" src="../js/gate.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo" aria-hidden="true"></div>LedgerLens</div>
+  <nav aria-label="Steps">
+    <button class="pill" data-go="case">1 Case</button>
+    <button class="pill" data-go="flags">2 Red flags</button>
+    <button class="pill" data-go="ask">3 Ask Claude</button>
+    <button class="pill" data-go="report">4 Report</button>
+  </nav>
+  <span class="who">Credit analyst · Lender desk</span>
+</header>
+
+<!-- 1 CASE -->
+<main id="case">
+  <div class="col">
+    <div class="top">
+      <div>
+        <h1>Investigate a borrower</h1>
+        <p class="sub">Read this before phoning the borrower or a supplier. What they say never counts as evidence.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Case source">
+        <button aria-pressed="true" data-src="sample">Sample case</button>
+        <button aria-pressed="false" data-src="upload">Upload my own files</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <p class="lbl"><span class="b">1</span>Borrower</p>
+      <div style="display:flex;flex-wrap:wrap;gap:16px">
+        <label class="f" id="sampleWrap">Sample case
+          <select id="caseSel">
+            <option value="fake_invoices">fake_invoices</option>
+            <option value="timing_gap">timing_gap</option>
+            <option value="clean">clean</option>
+            <option value="supplier_not_filing">supplier_not_filing</option>
+            <option value="circular_trading">circular_trading</option>
+            <option value="ineligible_credit">ineligible_credit</option>
+          </select>
+        </label>
+        <label class="f">Borrower name<input type="text" id="caseName" value="fake_invoices"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="lbl"><span class="b">2</span>Files for this case</p>
+      <div class="grid2" id="slots"></div>
+    </section>
+
+    <section class="card">
+      <p class="lbl"><span class="b">3</span>Evidence collected</p>
+      <div class="scroll"><table class="t" style="min-width:620px">
+        <thead><tr><th scope="col" style="width:7%">ID</th><th scope="col" style="width:24%">Source</th><th scope="col" style="width:16%">Counts as</th><th scope="col" style="width:53%">Finding</th></tr></thead>
+        <tbody id="evBody"></tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <p class="lbl"><span class="b">4</span>How to ask Claude</p>
+      <div class="grid2">
+        <label class="opt"><input type="radio" name="mode" value="free" checked><span><strong>Free: paste into claude.ai</strong><br><span class="dim" style="font-size:13px">Copy the question, paste the reply back. No API key.</span></span></label>
+        <label class="opt"><input type="radio" name="mode" value="api"><span><strong>Automatic: Claude API (paid)</strong><br><span class="dim" style="font-size:13px">Needs ANTHROPIC_API_KEY. Skips the copy-paste.</span></span></label>
+      </div>
+      <label class="f" id="modelWrap" hidden style="margin-top:14px;max-width:360px">Claude model
+        <select><option>claude-sonnet-5-5 (default)</option><option>claude-opus-5-5 (hard cases)</option></select>
+      </label>
+    </section>
+
+    <div class="row"><button class="btn primary" id="investigate">Investigate →</button></div>
+  </div>
+  <aside>
+    <strong>Notes</strong>
+    <div class="n"><span class="b">1</span><span>One folder per borrower. Three synthetic samples ship with the app.</span></div>
+    <div class="n"><span class="b">2</span><span>figures.csv needs at least 6 months. Register + GSTR-2B JSON are optional and switch on invoice matching.</span></div>
+    <div class="n"><span class="b">3</span><span>Each item is tagged on load: anything the borrower or a supplier says is a Statement and carries no weight.</span></div>
+    <div class="n"><span class="b">4</span><span>Free mode is the default. A borrower with no red flags is rated Low without asking Claude.</span></div>
+  </aside>
+</main>
+
+<!-- 2 FLAGS -->
+<main id="flags" hidden>
+  <div class="col">
+    <div class="top">
+      <div>
+        <h1>What looks odd</h1>
+        <p class="sub" id="flagsSub"></p>
+      </div>
+      <div class="row">
+        <button class="btn ghost" data-go="case">← Change case</button>
+        <button class="btn primary" id="toNext"></button>
+      </div>
+    </div>
+
+    <div class="grid4" id="kpis"></div>
+
+    <section class="card">
+      <p class="lbl"><span class="b">1</span>Red flags</p>
+      <div id="flagList"></div>
+    </section>
+
+    <section class="card">
+      <p class="lbl"><span class="b">2</span>Credit claimed vs credit GSTR-2B backs</p>
+      <div class="bars" id="bars"></div>
+      <div class="legend"><span><i style="background:var(--mid)"></i>Claimed in GSTR-3B</span><span><i style="background:var(--dark)"></i>Backed by GSTR-2B</span></div>
+    </section>
+
+    <section class="card">
+      <p class="lbl"><span class="b">3</span>Month by month</p>
+      <div class="scroll"><table class="t" style="min-width:680px">
+        <thead><tr><th scope="col" style="width:14%">Month</th><th scope="col" class="num" style="width:18%">Claimed (3B)</th><th scope="col" class="num" style="width:18%">Backed (2B)</th><th scope="col" class="num" style="width:16%">ITC gap</th><th scope="col" class="num" style="width:14%">Gap %</th><th scope="col" class="num" style="width:20%">Credit / output tax</th></tr></thead>
+        <tbody id="monthBody"></tbody>
+      </table></div>
+      <p class="disclaimer" style="margin-top:10px">▲ over a limit: gap above 10% of what GSTR-2B backs, or credit above 90% of output tax.</p>
+    </section>
+
+    <section class="card" id="matchCard">
+      <p class="lbl"><span class="b">4</span>Invoice matching · March 2026</p>
+      <div class="scroll"><table class="t" style="min-width:620px">
+        <thead><tr><th scope="col" style="width:32%">Supplier</th><th scope="col" style="width:14%">Invoices</th><th scope="col" class="num" style="width:20%">Tax in register</th><th scope="col" style="width:34%">Match result</th></tr></thead>
+        <tbody>
+          <tr><td>Patel Polymers<br><span class="dim" style="font-size:12px">24PPPPP1111P1Z1</span></td><td>2</td><td class="num">₹3,24,000</td><td><span class="chip">Matched</span></td></tr>
+          <tr><td>Rajkot Dyes<br><span class="dim" style="font-size:12px">24RRRPR2222R1Z2</span></td><td>1</td><td class="num">₹1,17,000</td><td><span class="chip">Matched</span></td></tr>
+          <tr><td><b>Shree Ganesh Traders</b><br><span class="dim" style="font-size:12px">24GGGPG7777G1Z3</span></td><td>2</td><td class="num hit">₹2,70,000</td><td><span class="chip solid">Missing in 2B</span></td></tr>
+          <tr><td><b>Om Sai Enterprises</b><br><span class="dim" style="font-size:12px">24HHHPH8888H1Z4</span></td><td>2</td><td class="num hit">₹1,44,000</td><td><span class="chip solid">Missing in 2B</span></td></tr>
+        </tbody>
+        <tfoot><tr><td>Unbacked credit</td><td>4</td><td class="num">₹4,14,000</td><td>= the whole March gap</td></tr></tfoot>
+      </table></div>
+    </section>
+  </div>
+  <aside>
+    <strong>Notes</strong>
+    <div class="n"><span class="b">1</span><span>Fixed limits in code, no AI: 10% a month, 5% over the period, 90% of output tax for 3 months, a 50% jump in credit without matching purchases.</span></div>
+    <div class="n"><span class="b">2</span><span>The widening gap between the two bars is what the analyst should see first.</span></div>
+    <div class="n"><span class="b">3</span><span>Same numbers as the report's “What looks odd” section.</span></div>
+    <div class="n"><span class="b">4</span><span>Only when a register and GSTR-2B JSON were uploaded. Names the suppliers behind the unbacked credit.</span></div>
+  </aside>
+</main>
+
+<!-- 3 ASK -->
+<main id="ask" hidden>
+  <div class="col">
+    <div class="top">
+      <div>
+        <h1>Ask Claude for free</h1>
+        <p class="sub">Claude tests every explanation against the evidence. The code then checks its reply and applies the rating rules.</p>
+      </div>
+      <a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open claude.ai ↗</a>
+    </div>
+
+    <div class="empty" id="askSkip" hidden></div>
+
+    <section class="card askStep">
+      <p class="lbl"><span class="b">1</span>Three steps</p>
+      <ol class="steps">
+        <li>Copy the question below.</li>
+        <li>Open claude.ai, start a new chat and paste it as one message. The free plan works.</li>
+        <li>Copy Claude's whole reply and paste it in the box below.</li>
+      </ol>
+    </section>
+
+    <section class="card askStep">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px">
+        <p class="lbl" style="margin:0"><span class="b">2</span>The question</p>
+        <button class="btn ghost" id="copyBtn" style="min-height:36px;padding:0 14px;font-size:13px">Copy question</button>
+      </div>
+      <pre id="prompt"></pre>
+    </section>
+
+    <section class="card askStep">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px">
+        <p class="lbl" style="margin:0"><span class="b">3</span>Claude's reply</p>
+        <button class="btn ghost" id="exampleBtn" style="min-height:36px;padding:0 14px;font-size:13px">Paste example reply</button>
+      </div>
+      <label for="reply" class="dim" style="font-size:13px">Paste the whole reply, JSON included</label>
+      <textarea id="reply" rows="8" style="width:100%;margin-top:6px" placeholder='{"evidence_origins": ...}'></textarea>
+      <p class="dim" id="checkMsg" style="font-size:13px;margin:10px 0 0"></p>
+    </section>
+
+    <div class="row"><button class="btn ghost" data-go="flags">← Back</button><button class="btn primary" id="finish">Finish report →</button></div>
+  </div>
+  <aside>
+    <strong>Notes</strong>
+    <div class="n"><span class="b">1</span><span>Free by default: no API key, no cost. Automatic mode skips this screen.</span></div>
+    <div class="n"><span class="b">2</span><span>The question lists the figures, red flags, evidence and six known patterns to test.</span></div>
+    <div class="n"><span class="b">3</span><span>A malformed reply is rejected with the reason; the analyst can paste again.</span></div>
+  </aside>
+</main>
+
+<!-- 4 REPORT -->
+<main id="report" hidden>
+  <div class="col">
+    <div class="top">
+      <div>
+        <h1>Investigation report</h1>
+        <p class="sub" id="repSub"></p>
+      </div>
+      <div class="row">
+        <button class="btn ghost" data-go="case">New case</button>
+        <button class="btn primary" id="dl">Download report</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <p class="lbl"><span class="b">1</span>Risk rating</p>
+      <div class="rating"><span class="big" id="level"></span><span id="reason" style="flex:1 1 300px;font-size:15px"></span></div>
+    </section>
+
+    <section class="card" id="hypCard">
+      <p class="lbl"><span class="b">2</span>Explanations tested</p>
+      <div class="scroll"><table class="t" style="min-width:720px">
+        <thead><tr><th scope="col" style="width:22%">Explanation</th><th scope="col" style="width:12%">Severity</th><th scope="col" style="width:14%">Verdict</th><th scope="col" style="width:12%">Evidence</th><th scope="col" style="width:40%">Why</th></tr></thead>
+        <tbody id="hypBody"></tbody>
+      </table></div>
+    </section>
+
+    <div class="grid2" id="actCards">
+      <section class="card">
+        <p class="lbl"><span class="b">3</span>Next checks</p>
+        <ol class="q" id="checks"></ol>
+      </section>
+      <section class="card">
+        <p class="lbl"><span class="b">4</span>Questions to ask</p>
+        <div id="questions" style="display:flex;flex-direction:column;gap:12px"></div>
+      </section>
+    </div>
+    <p class="disclaimer">Academic prototype on synthetic data. Verdicts shown are illustrative, not a live Claude run. Not credit or tax advice.</p>
+  </div>
+  <aside>
+    <strong>Notes</strong>
+    <div class="n"><span class="b">1</span><span>Fixed rules: a serious explanation supported by independent evidence → High; serious ones not ruled out, or watch ones supported → Watch; else Low.</span></div>
+    <div class="n"><span class="b">2</span><span>Statements never appear as evidence for or against a verdict.</span></div>
+    <div class="n"><span class="b">3</span><span>Each check says which explanations it settles.</span></div>
+    <div class="n"><span class="b">4</span><span>Split between the borrower and named suppliers; written to test claims, not invite a story.</span></div>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const CASES = {
+  fake_invoices: {
+    months: [["2025-10",405000,398000,495000,2250000],["2025-11",418000,410000,505000,2320000],["2025-12",520000,425000,560000,2890000],["2026-01",640000,432000,670000,3550000],["2026-02",730000,438000,760000,4050000],["2026-03",855000,441000,880000,4750000]],
+    evidence: [["E1","Borrower's email","The owner says the two new suppliers just filed late and their invoices will appear in GSTR-2B next month."],["E2","GST portal registration search","Shree Ganesh Traders and Om Sai Enterprises both registered in September 2025 and were cancelled in January 2026."],["E3","E-way bill portal","No e-way bills for any invoice from either supplier, though each is for goods worth more than ₹50,000."],["E4","Bank statements","No payments to either supplier in the borrower's bank statements, Oct 2025 – Mar 2026."],["E5","Supplier's letter","Om Sai Enterprises writes that it filed every invoice on time."]],
+    files: {register:"✓ 7 invoices · 4 suppliers", gstr2b:"✓ March 2026"},
+    level: "High", reason: "Serious explanation supported by independent evidence: Fake invoices.",
+    hyps: [["Fake invoices","serious","supported","E2 E3 E4","Suppliers cancelled within months, no goods moved, nothing paid. Exactly what invoices without real supplies leave behind."],["Timing gap","benign","contradicted","E2","A late filer still files. These suppliers are cancelled, and the gap grew four months running instead of reversing."],["Supplier not filing","watch","contradicted","E4","Would need real payments to real suppliers; the bank shows none."],["Clerical error","watch","contradicted","Matching","The unbacked credit matches two named suppliers' invoices to the rupee, not a typing slip."],["Blocked or ineligible credit","serious","untested","—","No evidence on what was bought. Settled by the purchase detail check."],["Circular trading","serious","untested","—","Needs the borrower's sales side. Settled by the related-party check."]],
+    checks: ["Ask for goods-received notes and stock entries for every Shree Ganesh and Om Sai invoice. Settles: fake invoices.","Pull the April 2026 GSTR-2B: a timing gap would show the missing credit arriving. Settles: timing gap.","Check whether the borrower's large buyers share directors or addresses with these suppliers. Settles: circular trading."],
+    questions: {"Borrower":["Show the bank entry that paid invoice SG-14 dated 6 March 2026.","Which vehicle delivered goods from Shree Ganesh Traders, and on what date?"],"Om Sai Enterprises":["Give the GSTR-1 acknowledgement number for each invoice you issued to the borrower."]}
+  },
+  timing_gap: {
+    months: [["2025-10",300000,298000,420000,1660000],["2025-11",310000,306000,430000,1720000],["2025-12",330000,262000,450000,1830000],["2026-01",320000,388000,440000,1780000],["2026-02",315000,312000,435000,1750000],["2026-03",325000,322000,445000,1800000]],
+    evidence: [["E1","Note of call with the borrower's accountant","The accountant says two suppliers filed their December returns late."],["E2","GST portal filing history","Krishna Metals and Vasant Alloys filed December GSTR-1 on 28 January 2026; those invoices appear in the January GSTR-2B."],["E3","E-way bill portal","E-way bills exist for every December invoice from both suppliers; vehicles and dates match."],["E4","Bank statements","Payments for the December invoices cleared by RTGS in January 2026."]],
+    files: {register:"Not uploaded", gstr2b:"Not uploaded"},
+    level: "Low", reason: "Every serious explanation is contradicted by independent evidence.",
+    hyps: [["Timing gap","benign","supported","E2","The suppliers filed late and the credit arrived in January's GSTR-2B, closing the gap."],["Fake invoices","serious","contradicted","E3 E4","Goods moved under matching e-way bills and the suppliers were paid."],["Circular trading","serious","contradicted","E3 E4","Real goods and real payments to unrelated suppliers."],["Blocked or ineligible credit","serious","contradicted","E2","The whole gap is the two suppliers' December invoices, later backed in GSTR-2B."],["Supplier not filing","watch","contradicted","E2","Both suppliers did file, only late."],["Clerical error","watch","contradicted","E2","The gap is explained invoice by invoice."]],
+    checks: ["Confirm the January GSTR-2B lines for Krishna Metals and Vasant Alloys add up to the December gap. Settles: timing gap."],
+    questions: {"Borrower":["Have these two suppliers filed late before, and how do you track it?"]}
+  },
+  clean: {
+    months: [["2025-10",250000,248000,360000,1390000],["2025-11",262000,259000,372000,1450000],["2025-12",258000,256000,368000,1430000],["2026-01",270000,266000,381000,1500000],["2026-02",265000,263000,377000,1470000],["2026-03",280000,277000,392000,1550000]],
+    evidence: [["E1","Owner's statement","The owner says supplier payments and filings are routine and nothing changed this year."],["E2","GST portal filing history","All main suppliers filed GSTR-1 on time every month, Oct 2025 – Mar 2026."],["E3","Bank statements","Supplier payments match purchase volumes and go to the same accounts every month."]],
+    files: {register:"Not uploaded", gstr2b:"Not uploaded"},
+    level: "Low", reason: "No red flags in the GST figures.", hyps: [], checks: [], questions: {}
+  },
+  supplier_not_filing: {
+    months: [["2025-10", 380000, 372000, 540000, 2110000], ["2025-11", 395000, 361000, 552000, 2190000], ["2025-12", 410000, 330000, 565000, 2260000], ["2026-01", 420000, 318000, 575000, 2310000], ["2026-02", 430000, 305000, 585000, 2360000], ["2026-03", 440000, 296000, 595000, 2410000]],
+    evidence: [["E1", "Note of call with the borrower's accountant", "The accountant says the two suppliers are slow with paperwork but the goods were received and paid for."], ["E2", "GST portal filing history", "Balaji Metals and Ruchi Castings have filed no GSTR-1 since November 2025; their GSTR-3B returns are also overdue."], ["E3", "E-way bill portal", "E-way bills exist for every invoice from both suppliers, with vehicle numbers and delivery dates."], ["E4", "Bank statements", "Payments for those invoices cleared by RTGS to the suppliers' registered accounts within 30 days."], ["E5", "Supplier's letter", "Balaji Metals writes that it will file its pending returns once it clears its dues."]],
+    files: {register:"Not uploaded", gstr2b:"Not uploaded"},
+    level: "Watch", reason: "Serious explanations not yet ruled out: Blocked or ineligible credit, Circular trading; explanations worth watching are supported: Supplier not filing.",
+    hyps: [["Supplier not filing", "watch", "supported", "E2 E3 E4", "Real goods moved and were paid for, but the suppliers stopped filing in November, so the credit never reached GSTR-2B and may have to be reversed."], ["Fake invoices", "serious", "contradicted", "E3 E4", "E-way bills show goods moving and the bank shows payment to registered accounts."], ["Timing gap", "benign", "contradicted", "E2", "A timing gap closes within a month or two. These suppliers have filed nothing for four months, and the gap widened every month."], ["Clerical error", "watch", "untested", "—", "No matching file was supplied, so a wrong GSTIN or typing slip cannot be ruled out."], ["Blocked or ineligible credit", "serious", "untested", "—", "No purchase detail was supplied. Settled by the purchase detail check."], ["Circular trading", "serious", "untested", "—", "Needs the borrower's sales side. Settled by the related-party check."]],
+    checks: ["Download both suppliers' GSTR-3B filing status and note the first missed period. Settles: supplier not filing.", "Ask the borrower whether it has stopped paying GST-inclusive amounts to these suppliers until they file. Settles: supplier not filing.", "Check whether the borrower's large buyers share directors or addresses with these suppliers. Settles: circular trading."],
+    questions: {"Borrower": ["What is the exposure, in rupees, to Balaji Metals and Ruchi Castings, and has any of it been reversed?", "Have you considered buying from suppliers who file, and what is the plan if the credit is reversed?"], "Balaji Metals": ["Give the date you will file GSTR-1 for November 2025 to March 2026."]}
+  },
+  circular_trading: {
+    months: [["2025-10", 300000, 296000, 330000, 1700000], ["2025-11", 330000, 327000, 345000, 1850000], ["2025-12", 520000, 515000, 560000, 2900000], ["2026-01", 640000, 634000, 680000, 3560000], ["2026-02", 780000, 771000, 820000, 4340000], ["2026-03", 910000, 902000, 950000, 5060000]],
+    evidence: [["E1", "Owner's statement", "The owner says the business is growing fast because it won large orders from new customers."], ["E2", "MCA company records", "Three of the borrower's five largest suppliers and its two largest customers list the same two directors and the same registered address."], ["E3", "Bank statements", "Within 48 hours of each large receipt from a customer, almost the same amount leaves to a supplier, and returns to the customer account the following week."], ["E4", "E-way bill portal", "The same two vehicle numbers appear on e-way bills for sales and purchases between these parties."], ["E5", "GST portal filing history", "All of these parties file on time, so GSTR-2B shows the credit; the borrower's cash GST paid is under 5% of output tax."]],
+    files: {register:"Not uploaded", gstr2b:"Not uploaded"},
+    level: "High", reason: "Serious explanation supported by independent evidence: Circular trading.",
+    hyps: [["Circular trading", "serious", "supported", "E2 E3 E4", "Related parties pass invoices and money around a loop: shared directors and address, round-trip payments, and the same vehicles on both legs."], ["Fake invoices", "serious", "untested", "E4", "Vehicles appear on e-way bills, so goods may be moving, but the same vehicles on both legs suggest the movement is staged. Settled by the stock check."], ["Timing gap", "benign", "contradicted", "E5", "There is no gap to explain: GSTR-2B backs the credit, and the problem is who the parties are."], ["Supplier not filing", "watch", "contradicted", "E5", "All parties file on time."], ["Clerical error", "watch", "contradicted", "E5", "The figures match GSTR-2B to the rupee in every month."], ["Blocked or ineligible credit", "serious", "untested", "—", "No evidence on what was bought. Settled by the purchase detail check."]],
+    checks: ["Map directors, addresses and bank accounts across the borrower's top ten buyers and suppliers. Settles: circular trading.", "Ask for stock ledgers and gate registers to see whether the goods ever sat in a warehouse. Settles: fake invoices, circular trading.", "Compare the borrower's turnover with the same parties' own filings and bank inflows. Settles: circular trading."],
+    questions: {"Borrower": ["Who owns the two customers that account for most of the new sales?", "Why does money return to the customer account a week after it leaves to the supplier?"], "Largest supplier": ["Who are your directors, and do you sell to the borrower's customers?"]}
+  },
+  ineligible_credit: {
+    months: [["2025-10", 285000, 284000, 300000, 1500000], ["2025-11", 292000, 290000, 305000, 1540000], ["2025-12", 298000, 297000, 310000, 1560000], ["2026-01", 330000, 329000, 312000, 1560000], ["2026-02", 335000, 334000, 314000, 1570000], ["2026-03", 340000, 339000, 316000, 1580000]],
+    evidence: [["E1", "Owner's statement", "The owner says every purchase is for the business and that all credit is allowed."], ["E2", "GSTR-2B invoice details (HSN codes)", "From January 2026 the credit includes invoices under HSN 8703 (motor cars) and a hotel and club membership, together about Rs 1.9 lakh of tax."], ["E3", "GST portal GSTR-3B Table 4(B)", "No ITC reversal is shown for any month, though the same filing history shows blocked-credit invoices were claimed."], ["E4", "Bank statements", "Payments for the car and the membership came from the business account, not the owner's."]],
+    files: {register:"Not uploaded", gstr2b:"Not uploaded"},
+    level: "High", reason: "Serious explanation supported by independent evidence: Blocked or ineligible credit.",
+    hyps: [["Blocked or ineligible credit", "serious", "supported", "E2 E3", "Motor cars and club or hotel membership are blocked under section 17(5), and the borrower reversed none of it."], ["Fake invoices", "serious", "contradicted", "E2 E4", "The invoices are real, from registered suppliers, and were paid by the business."], ["Timing gap", "benign", "contradicted", "E2", "GSTR-2B already backs every rupee; there is nothing waiting to arrive."], ["Supplier not filing", "watch", "contradicted", "E2", "The credit is in GSTR-2B, so the suppliers filed."], ["Clerical error", "watch", "contradicted", "E3", "A single misplaced entry would not repeat for three months with the same item types."], ["Circular trading", "serious", "untested", "—", "No evidence on the borrower's sales side. Settled by the related-party check."]],
+    checks: ["Get the January to March purchase register detail and tag each line by HSN and nature of expense. Settles: ineligible credit.", "Compute the credit that should be reversed and the interest due under section 50. Settles: ineligible credit.", "Confirm whether the borrower has disclosed the reversal in its next GSTR-3B. Settles: ineligible credit."],
+    questions: {"Borrower": ["List every invoice in Table 4(A) for motor vehicles, hotels, clubs and catering, with the business use of each.", "Why was no reversal shown in Table 4(B)(1) for these months?"]}
+  }
+};
+const STATEMENT = /borrower|owner|accountant|supplier's letter|supplier’s letter/i;
+const rs = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const lakh = n => "₹" + (n/100000).toFixed(2) + " L";
+const label = m => new Date(m + "-01").toLocaleString("en-IN", {month:"short", year:"numeric"});
+const pct = (p, w) => w === 0 ? (p > 0 ? Infinity : 0) : p / w * 100;
+const $ = id => document.getElementById(id);
+
+const state = {case: "fake_invoices", mode: "free"};
+const ORDER = ["case","flags","ask","report"];
+
+function measure(c) {
+  const m = c.months.map(([mo,cl,av,out,pu]) => ({mo, cl, av, out, pu, gap: cl - av, gp: pct(cl - av, av), cov: pct(cl, out)}));
+  const flags = [];
+  const over = m.filter(x => x.gp > 10);
+  if (over.length) { const w = over.reduce((a,b) => b.gp > a.gp ? b : a);
+    flags.push(`Credit claimed in GSTR-3B exceeded what GSTR-2B backs by more than 10% in ${over.length} month(s): ${over.map(x=>label(x.mo)).join(", ")}. Worst: ${label(w.mo)}, unbacked ${w.gp.toFixed(0)}% (${rs(w.gap)}).`); }
+  const cl = m.reduce((s,x)=>s+x.cl,0), av = m.reduce((s,x)=>s+x.av,0), tot = pct(cl-av, av);
+  if (tot > 5) flags.push(`Across the period, credit claimed exceeded what GSTR-2B backs by ${tot.toFixed(0)}% (limit 5%).`);
+  let run = [], best = [];
+  m.forEach(x => { run = x.cov > 90 ? run.concat(x) : []; if (run.length > best.length) best = run; });
+  if (best.length >= 3) flags.push(`Credit claimed covered more than 90% of output tax for ${best.length} months in a row (${label(best[0].mo)} to ${label(best.at(-1).mo)}), so almost no GST was paid in cash.`);
+  for (let i = 1; i < m.length; i++) { const r = pct(m[i].cl - m[i-1].cl, m[i-1].cl), b = pct(m[i].pu - m[i-1].pu, m[i-1].pu);
+    if (r > 50 && b < 20) flags.push(`In ${label(m[i].mo)}, credit claimed rose ${r.toFixed(0)}% while purchases rose only ${b.toFixed(0)}%.`); }
+  return {m, flags, cl, av, tot};
+}
+
+// Every way to move between screens goes through go(): it renders the screen
+// (and the ones it depends on) for the current case, then shows it.
+function go(screen) {
+  if (!ORDER.includes(screen)) screen = "case";
+  renderCase();
+  if (screen !== "case") renderFlags();
+  if (screen === "ask") renderAsk();
+  if (screen === "report") renderReport();
+  ORDER.forEach(s => $(s).hidden = s !== screen);
+  document.querySelectorAll(".pill").forEach(b => b.dataset.go === screen ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+  const h = state.case + "/" + screen;
+  if (location.hash.slice(1) !== h) { try { history.replaceState(null, "", "#" + h); } catch {} }
+  window.scrollTo(0, 0);
+}
+function skipAsk() { return state.mode === "api" || measure(CASES[state.case]).flags.length === 0; }
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 1800); }
+
+function renderCase() {
+  const c = CASES[state.case];
+  const months = c.months.map(r => r[0]);
+  $("slots").innerHTML = [
+    ["figures.csv","Required · month, 3B claimed, 2B backs, output tax, purchases",`✓ ${months.length} months · ${label(months[0])} – ${label(months.at(-1))}`],
+    ["evidence.csv","Required · id, source, finding",`✓ ${c.evidence.length} evidence items`],
+    ["Purchase register","Optional · CSV or Excel",c.files.register],
+    ["GSTR-2B JSON","Optional · needs the register too",c.files.gstr2b]
+  ].map(([n,h,s]) => `<div class="slot"><strong>${n}</strong><span class="dim">${h}</span><span>${s}</span></div>`).join("");
+  $("evBody").innerHTML = c.evidence.map(([id,src,f]) => {
+    const st = STATEMENT.test(src);
+    return `<tr><td>${id}</td><td>${src}</td><td><span class="chip ${st ? "" : "solid"}">${st ? "Statement" : "Independent"}</span></td><td>${f}</td></tr>`; }).join("");
+}
+
+function renderFlags() {
+  const c = CASES[state.case], r = measure(c);
+  $("flagsSub").textContent = `${state.case} · ${label(r.m[0].mo)} – ${label(r.m.at(-1).mo)} · ${r.flags.length} red flag${r.flags.length === 1 ? "" : "s"}`;
+  $("kpis").innerHTML = [["Credit claimed (3B)", lakh(r.cl), ""],["Backed by GSTR-2B", lakh(r.av), ""],["ITC gap", lakh(r.cl - r.av), `${r.tot.toFixed(1)}% of backed`],["Red flags", r.flags.length, r.flags.length ? "need explaining" : "none"]]
+    .map(([k,v,s],i) => `<div class="kpi ${i===2 && r.tot > 5 ? "em" : ""}"><span>${k}</span><b>${v}</b><span>${s}</span></div>`).join("");
+  $("flagList").innerHTML = r.flags.length ? r.flags.map((f,i) => `<div class="flag"><span class="chip solid" style="flex:none;align-self:flex-start">Flag ${i+1}</span><span>${f}</span></div>`).join("")
+    : `<div class="empty">No red flags in the GST figures. LedgerLens rates this borrower Low without asking Claude.</div>`;
+  const max = Math.max(...r.m.map(x => Math.max(x.cl, x.av)));
+  $("bars").innerHTML = r.m.map(x => `<div class="bar"><span>${label(x.mo)}</span><div class="track" role="img" aria-label="${label(x.mo)}: claimed ${rs(x.cl)}, backed ${rs(x.av)}"><i class="c" style="width:${x.cl/max*100}%"></i><i class="a" style="width:${Math.min(x.cl,x.av)/max*100}%"></i></div><span class="num">${x.gp > 0 ? x.gp.toFixed(0) + "%" : "—"}</span></div>`).join("");
+  $("monthBody").innerHTML = r.m.map(x => `<tr><td>${label(x.mo)}</td><td class="num">${rs(x.cl)}</td><td class="num">${rs(x.av)}</td><td class="num">${rs(x.gap)}</td><td class="num ${x.gp > 10 ? "hit" : ""}">${x.gp.toFixed(1)}%</td><td class="num ${x.cov > 90 ? "hit" : ""}">${x.cov.toFixed(1)}%</td></tr>`).join("");
+  $("matchCard").hidden = state.case !== "fake_invoices";
+  $("toNext").textContent = skipAsk() ? "See report →" : "Ask Claude →";
+}
+
+function renderAsk() {
+  const c = CASES[state.case], r = measure(c);
+  $("prompt").textContent =
+`You are helping a bank's credit analyst understand why an MSME borrower's GST input tax credit looks odd.
+
+Borrower: ${state.case}
+Red flags:
+${r.flags.map(f => "- " + f).join("\n")}
+
+Monthly figures (claimed in 3B / backed by 2B / output tax):
+${r.m.map(x => `- ${x.mo}: ${x.cl} / ${x.av} / ${x.out}`).join("\n")}
+
+Evidence:
+${c.evidence.map(([id,s,f]) => `- ${id} (${s}): ${f}`).join("\n")}
+
+Test each known pattern (timing gap, clerical error, supplier not filing, blocked or ineligible credit, fake invoices, circular trading) and any you add. Statements by the borrower or a supplier never count as evidence. Answer in the JSON format below…`;
+  $("reply").value = ""; $("checkMsg").textContent = "";
+  const skip = skipAsk();
+  document.querySelectorAll(".askStep").forEach(s => s.hidden = skip);
+  $("askSkip").hidden = !skip;
+  $("askSkip").textContent = state.mode === "api"
+    ? "Automatic mode asks Claude through the API, so there is nothing to copy or paste. Go straight to the report."
+    : "No red flags in the GST figures, so LedgerLens rates this borrower Low without asking Claude.";
+  $("finish").textContent = skip ? "See report →" : "Finish report →";
+}
+
+function renderReport() {
+  const c = CASES[state.case];
+  $("repSub").textContent = `${state.case} · ${state.mode === "api" ? "automatic mode" : "free paste mode"} · ${new Date().toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric"})}`;
+  $("level").textContent = c.level; $("level").className = "big " + c.level;
+  $("reason").textContent = c.reason;
+  $("hypCard").hidden = $("actCards").hidden = c.hyps.length === 0;
+  $("hypBody").innerHTML = c.hyps.map(([n,s,v,e,w]) => `<tr><td><b>${n}</b></td><td>${s}</td><td><span class="chip ${v === "supported" ? "solid" : ""}">${v}</span></td><td>${e}</td><td>${w}</td></tr>`).join("");
+  $("checks").innerHTML = c.checks.map(x => `<li>${x}</li>`).join("");
+  $("questions").innerHTML = Object.entries(c.questions).map(([who, qs]) => `<div><b style="font-size:14px">${who}</b><ol class="q" style="margin-top:6px">${qs.map(q => `<li>${q}</li>`).join("")}</ol></div>`).join("");
+}
+
+// wiring
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+$("caseSel").addEventListener("change", e => { state.case = e.target.value; $("caseName").value = state.case; go("case"); });
+document.querySelectorAll("[data-src]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-src]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("sampleWrap").hidden = b.dataset.src === "upload";
+  if (b.dataset.src === "upload") toast("Uploads work in the Streamlit app; this prototype uses the samples.");
+}));
+document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => { state.mode = r.value; $("modelWrap").hidden = r.value !== "api"; }));
+$("investigate").addEventListener("click", () => go("flags"));
+$("toNext").addEventListener("click", () => go(skipAsk() ? "report" : "ask"));
+$("copyBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("prompt").textContent); toast("Question copied"); } catch { toast("Select the text and copy it"); } });
+$("exampleBtn").addEventListener("click", () => { $("reply").value = '{"evidence_origins": {...}, "hypotheses": [...], "next_checks": [...], "questions": [...]}'; $("reply").dispatchEvent(new Event("input")); });
+$("reply").addEventListener("input", () => { $("checkMsg").textContent = $("reply").value.trim() ? "Reply received. The code will check it and apply the rating rules." : ""; });
+$("finish").addEventListener("click", () => {
+  if (!skipAsk() && !$("reply").value.trim()) {
+    $("checkMsg").textContent = "Paste Claude's reply first, or click “Paste example reply” to try the demo.";
+    $("reply").focus(); return;
+  }
+  go("report");
+});
+$("dl").addEventListener("click", () => {
+  const c = CASES[state.case];
+  const md = `# LedgerLens report: ${state.case}\n\n## Risk rating\n\n**${c.level}**: ${c.reason}\n\n## Explanations tested\n\n${c.hyps.map(h => `- ${h[0]} (${h[1]}): ${h[2]}. ${h[4]}`).join("\n") || "None."}\n\n## Next checks\n\n${c.checks.map((x,i) => `${i+1}. ${x}`).join("\n") || "None."}\n`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([md], {type:"text/markdown"})); a.download = state.case + ".md"; a.click();
+});
+
+// Direct links: index.html#timing_gap/report opens that case at that screen.
+function openFromHash() {
+  const [c, screen] = location.hash.slice(1).split("/");
+  if (CASES[c]) { state.case = c; $("caseSel").value = c; $("caseName").value = c; }
+  go(screen);
+}
+window.addEventListener("hashchange", openFromHash);
+openFromHash();
+</script>
+</body>
+</html>

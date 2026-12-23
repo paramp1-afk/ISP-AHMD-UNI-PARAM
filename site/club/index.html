@@ -3,105 +3,132 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LedgerLens: every rupee of credit, checked</title>
+<title>LedgerLens: Trust the credit, not the claim</title>
 <meta name="description" content="An AI agent that tests the story behind a borrower’s GST credit. Runs in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&amp;family=Geist:wght@400;500&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="club.css">
+<link rel="stylesheet" href="spot.css">
 <script type="module" src="club.js"></script>
+<script type="module" src="spot.js"></script>
 <script type="module" src="../js/auth.js"></script>
 </head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><div class="wrap">
-  <a class="mark" href="index.html"><span class="mark__box"><img src="../img/logo.svg" alt="" width="26" height="26"></span>ledgerlens</a>
+  <a class="mark" href="index.html"><span class="mark__box"><img src="../img/logo-animated.svg" alt="" width="26" height="26"></span>LedgerLens</a>
   <nav class="links" aria-label="Pages">
-    <a href="index.html#how">how it works</a><a href="index.html#proof">trust</a><a href="lender.html">lender</a><a href="business.html">business</a>
-    <span class="who" data-who><a href="login.html">sign in</a></span>
-    <a class="btn" href="run.html">run it</a>
+    <a href="index.html#how">How it works</a><a href="index.html#proof">Trust</a><a href="lender.html">Lender</a><a href="business.html">Business</a>
+    <span class="who" data-who><a href="login.html">Sign in</a></span>
+    <a class="btn" href="run.html">Run it</a>
   </nav>
 </div></header>
 
 <main id="main">
-<section class="hero" aria-labelledby="h">
-  <div class="hero__stage" aria-hidden="true"><canvas id="stage"></canvas></div>
-  <div class="hero__veil" aria-hidden="true"></div>
-  <h1 id="h" class="display">every rupee of credit, checked</h1>
-  <p>An AI agent that tests the story behind a borrower’s GST credit.</p>
-  <div class="actions"><a class="btn btn--solid" href="run.html">run it on your files</a></div>
-  <p class="hero__note">Six months of one sample borrower. Outline: credit claimed. Brass: what GSTR-2B backs.</p>
-</section>
+<section class="hero" aria-labelledby="h"><div class="wrap hero__grid">
+  <div class="hero__copy">
+    <h1 id="h" class="display">Trust the <span class="hero__accent">credit,</span> <span class="hero__line">not the claim</span></h1>
+    <p>An AI agent that tests the story behind a borrower’s GST credit.</p>
+    <div class="actions"><a class="go" href="run.html">Run it on your files<svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M3.5 10h13M11 4.5l5.5 5.5-5.5 5.5"/></svg></a></div>
+  </div>
+  <figure class="hero__fig">
+    <canvas id="stage" role="img" aria-label="Six months of one sample borrower. Claimed credit runs 2% above what GSTR-2B backs in October and 94% above it in March."></canvas>
+    <figcaption><span class="key key--back">Backed by GSTR-2B</span><span class="key key--gap">Claimed, not backed</span><span>Sample borrower, synthetic</span></figcaption>
+  </figure>
+</div></section>
+
+<section class="scene" aria-labelledby="ocr-h"><div class="wrap scene__grid">
+  <div data-reveal>
+    <h2 id="ocr-h" class="display">Read the invoices, then doubt them</h2>
+    <p class="lead">Invoices are read in your browser. Every GSTIN and total is checked; doubtful fields go to a person.</p>
+  </div>
+  <div class="invoice" data-reveal role="img" aria-label="Sample invoice check: the GSTIN check digit is verified and taxable value plus tax equals the total.">
+    <span class="invoice__scan" aria-hidden="true"></span>
+    <p class="invoice__sup" aria-hidden="true">Kalindi Dyes<small>Sample invoice</small></p>
+    <p class="invoice__row invoice__row--ok" style="--k:0" aria-hidden="true"><span>GSTIN</span><b>24AAGFK3302L1ZK</b><em>Check digit OK</em><i class="tick"><svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="9"/><path d="M5.5 10.5l3 3 6-7"/></svg></i></p>
+    <p class="invoice__row" style="--k:1" aria-hidden="true"><span>Taxable value</span><b>₹47,100</b></p>
+    <p class="invoice__row" style="--k:2" aria-hidden="true"><span>CGST + SGST</span><b>₹5,652</b></p>
+    <p class="invoice__row invoice__row--ok invoice__row--total" style="--k:3" aria-hidden="true"><span>Total</span><b>₹52,752</b><em>Sum matches</em><i class="tick"><svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="9"/><path d="M5.5 10.5l3 3 6-7"/></svg></i></p>
+  </div>
+</div></section>
 
 <section class="scene" id="how" aria-labelledby="gap-h"><div class="wrap scene__grid">
   <div data-reveal>
-    <h2 id="gap-h" class="display">claimed is not backed</h2>
-    <p class="lead">A borrower files one return claiming credit. The government portal shows what suppliers actually reported. The distance between them is where fake invoices hide.</p>
-    <p class="small">Sample borrower, March 2026. Synthetic data.</p>
+    <h2 id="gap-h" class="display">Claimed is not backed</h2>
+    <p class="lead">One return claims the credit. The portal shows what suppliers reported. Fake invoices hide in the gap.</p>
+    <p class="small">Sample borrower, March 2026. Synthetic.</p>
   </div>
   <div class="gap" data-reveal aria-label="March 2026, sample borrower">
-    <div class="gap__row"><span class="gap__label">claimed in GSTR-3B</span><span class="gap__figure" data-count="855000">Rs 8,55,000</span><div class="gap__track"><div class="gap__fill gap__fill--claim" style="--w:1"></div></div></div>
-    <div class="gap__row"><span class="gap__label">backed by GSTR-2B</span><span class="gap__figure" data-count="441000">Rs 4,41,000</span><div class="gap__track"><div class="gap__fill gap__fill--back" style="--w:0.516"></div></div></div>
-    <p class="gap__verdict">94% more than the portal backs.</p>
+    <div class="gap__row"><span class="gap__label">Claimed in GSTR-3B</span><span class="gap__figure" data-count="855000">₹8,55,000</span><div class="gap__track"><div class="gap__fill gap__fill--claim" style="--w:1"></div></div></div>
+    <div class="gap__row"><span class="gap__label">Backed by GSTR-2B</span><span class="gap__figure" data-count="441000">₹4,41,000</span><div class="gap__track"><div class="gap__fill gap__fill--back" style="--w:0.516"></div></div></div>
+    <p class="gap__verdict"><span data-pct="94">94</span>% more than the portal backs.</p>
   </div>
 </div></section>
 
 <section class="scene" aria-labelledby="six-h"><div class="wrap scene__grid">
   <div data-reveal>
-    <h2 id="six-h" class="display">six explanations, each tested</h2>
-    <p class="lead">Late filing, a typing slip, a supplier that stopped filing, blocked credit, fake invoices, circular trading. The agent never settles for the first story it is told.</p>
+    <h2 id="six-h" class="display">Six explanations, each tested</h2>
+    <p class="lead">The agent never settles for the first story. Tap one.</p>
   </div>
   <ul class="six" data-stagger>
-    <li><button type="button" aria-expanded="true"><span class="name">timing gap</span><span class="sev" data-sev="benign">benign</span></button><p class="desc">Suppliers filed late, so the credit will appear in a later month’s GSTR-2B.</p></li>
-    <li><button type="button" aria-expanded="false"><span class="name">clerical error</span><span class="sev" data-sev="watch">watch</span></button><p class="desc">A typing or classification mistake in GSTR-3B, or a wrong supplier GSTIN in the books.</p></li>
-    <li><button type="button" aria-expanded="false"><span class="name">supplier not filing</span><span class="sev" data-sev="watch">watch</span></button><p class="desc">Real suppliers who are not filing or paying their GST, so the credit may have to be reversed.</p></li>
-    <li><button type="button" aria-expanded="false"><span class="name">blocked credit</span><span class="sev" data-sev="serious">serious</span></button><p class="desc">Credit taken on items the law blocks, or not reversed after 180 days without paying the supplier.</p></li>
-    <li><button type="button" aria-expanded="false"><span class="name">fake invoices</span><span class="sev" data-sev="serious">serious</span></button><p class="desc">Credit on invoices with no real goods or services behind them, often from shell or cancelled suppliers.</p></li>
-    <li><button type="button" aria-expanded="false"><span class="name">circular trading</span><span class="sev" data-sev="serious">serious</span></button><p class="desc">Purchases and sales inflated by passing invoices around related businesses.</p></li>
+    <li><button type="button" aria-expanded="true"><span class="name">Timing gap</span><span class="sev" data-sev="benign">Benign<span class="pips" data-n="1" aria-hidden="true"><i></i><i></i><i></i></span></span></button><p class="desc">Suppliers filed late, so the credit will appear in a later month’s GSTR-2B.</p></li>
+    <li><button type="button" aria-expanded="false"><span class="name">Clerical error</span><span class="sev" data-sev="watch">Watch<span class="pips" data-n="2" aria-hidden="true"><i></i><i></i><i></i></span></span></button><p class="desc">A typing or classification mistake in GSTR-3B, or a wrong supplier GSTIN in the books.</p></li>
+    <li><button type="button" aria-expanded="false"><span class="name">Supplier not filing</span><span class="sev" data-sev="watch">Watch<span class="pips" data-n="2" aria-hidden="true"><i></i><i></i><i></i></span></span></button><p class="desc">Real suppliers who are not filing or paying their GST, so the credit may have to be reversed.</p></li>
+    <li><button type="button" aria-expanded="false"><span class="name">Blocked credit</span><span class="sev" data-sev="serious">Serious<span class="pips" data-n="3" aria-hidden="true"><i></i><i></i><i></i></span></span></button><p class="desc">Credit taken on items the law blocks, or not reversed after 180 days without paying the supplier.</p></li>
+    <li><button type="button" aria-expanded="false"><span class="name">Fake invoices</span><span class="sev" data-sev="serious">Serious<span class="pips" data-n="3" aria-hidden="true"><i></i><i></i><i></i></span></span></button><p class="desc">Credit on invoices with no real goods or services behind them, often from shell or cancelled suppliers.</p></li>
+    <li><button type="button" aria-expanded="false"><span class="name">Circular trading</span><span class="sev" data-sev="serious">Serious<span class="pips" data-n="3" aria-hidden="true"><i></i><i></i><i></i></span></span></button><p class="desc">Purchases and sales inflated by passing invoices around related businesses.</p></li>
   </ul>
 </div></section>
 
 <section class="scene" id="proof" aria-labelledby="ev-h"><div class="wrap scene__grid">
   <div data-reveal>
-    <h2 id="ev-h" class="display">what they say is not evidence</h2>
-    <p class="lead">Only records outside the borrower’s control can support or rule out an explanation. A reassuring email can only suggest a question.</p>
+    <h2 id="ev-h" class="display">What they say is not evidence</h2>
+    <p class="lead">Only records the borrower cannot control count. An email can only raise a question.</p>
   </div>
   <div class="pair" data-stagger>
-    <div class="pair__card pair__card--stmt"><h3>a statement</h3><p>“The two new suppliers just filed late. Their invoices will appear next month.”</p><p class="src">The borrower’s email. Never counts as evidence.</p></div>
-    <div class="pair__card pair__card--ind"><h3>independent evidence</h3><p>No e-way bills for any invoice from either supplier, though each is for goods worth over Rs 50,000.</p><p class="src">The e-way bill portal. Counts.</p></div>
-  </div>
-</div></section>
-
-<section class="scene" aria-labelledby="ocr-h"><div class="wrap scene__grid">
-  <div data-reveal>
-    <h2 id="ocr-h" class="display">read the invoices, then doubt them</h2>
-    <p class="lead">Photos of invoices are read in your browser. The agent checks every GSTIN and every total, and lists each doubtful field for a person to compare with the paper.</p>
-  </div>
-  <div class="pair" data-stagger>
-    <div class="pair__card"><h3>taxable value plus tax</h3><p>must equal the total. A misread digit breaks the sum and is caught.</p></div>
-    <div class="pair__card"><h3>supplier GSTIN</h3><p>its check digit is verified, and garbled characters are repaired before matching.</p></div>
+    <div class="pair__card pair__card--stmt"><h3>A statement</h3><p>“The two new suppliers just filed late. Their invoices will appear next month.”</p><p class="src">The borrower’s email. Never counts as evidence.</p></div>
+    <div class="pair__card pair__card--ind"><h3>Independent evidence</h3><p>No e-way bills for any invoice from either supplier, though each is for goods worth over ₹50,000.</p><p class="src">The e-way bill portal. Counts.</p></div>
   </div>
 </div></section>
 
 <section class="scene" aria-labelledby="res-h"><div class="wrap result" data-reveal>
   <h2 id="res-h" class="visually-hidden">The result for the sample borrower</h2>
-  <p class="result__level" aria-label="Risk rating: high">high</p>
-  <p class="result__reason">Serious explanation supported by independent evidence: fake invoices. A run on the sample borrower.</p>
+  <p class="result__level" aria-label="Risk rating: high">High</p>
+  <div class="rail" aria-hidden="true"><span>Low</span><span>Watch</span><span class="rail__hit">High</span><i class="rail__dot"></i></div>
+  <p class="result__reason">Fake invoices, backed by independent evidence. Sample run.</p>
+</div></section>
+
+<section class="scene" id="report" aria-labelledby="rep-h"><div class="wrap">
+  <div class="report__head" data-reveal>
+    <h2 id="rep-h" class="display">The report an analyst reads</h2>
+    <p class="lead">The gap month by month, then every red flag in plain words.</p>
+  </div>
+  <figure class="shot" data-reveal>
+    <img src="../img/club-report.jpg" width="2400" height="1390" alt="Part of a LedgerLens report: a table of six months showing the gap between claimed and backed credit growing from 2% to 94%, then the red flags it found." loading="lazy">
+    <figcaption>Real output from the sample case “fake_invoices”. Synthetic data.</figcaption>
+  </figure>
 </div></section>
 
 <section class="close" aria-labelledby="c-h"><div class="wrap" data-reveal>
-  <h2 id="c-h" class="display">bring your own files</h2>
-  <p class="lead" style="margin-top:var(--s-5);max-width:40ch;color:var(--ink-2);font-size:var(--t-lead)">Figures, evidence, a purchase register, the GSTR-2B JSON, invoice photos. Nothing leaves your browser except the question you choose to paste into claude.ai.</p>
-  <div class="actions"><a class="btn btn--solid" href="run.html">run it on your files</a></div>
+  <div class="close__copy">
+  <h2 id="c-h" class="display">Bring your own files</h2>
+  <p class="lead" style="margin-top:var(--s-5);max-width:40ch;color:var(--ink-2);font-size:var(--t-lead)">Figures, register, GSTR-2B, invoice photos. Your original files stay on your device.</p>
+  <div class="actions"><a class="btn btn--solid" href="run.html">Run it on your files</a></div>
+  </div>
+  <div class="dust">
+    <button class="dust__btn" id="dust" type="button" aria-label="Gold particles in the shape of a rupee sign. Press to change the shape."><canvas aria-hidden="true"></canvas></button>
+    <p class="dust__note">Move through it. Click to change its shape.</p>
+  </div>
 </div></section>
 </main>
 
 <footer class="foot"><div class="wrap">
   <p>Student prototype, synthetic data, not advice. By Devanshu Dadia, Dhwanan Rathod, Raghav Agarawal and Param Patel.</p>
-  <ul><li><a href="../index.html">classic site</a></li><li><a href="../how.html">how it works</a></li><li><a href="../trust.html">trust</a></li><li><a href="https://github.com/paramp1-afk/ISP-AHMD-UNI-PARAM">source on GitHub</a></li></ul>
-  <span class="foot__word" aria-hidden="true">ledgerlens</span>
+  <ul><li><a href="../index.html">Classic site</a></li><li><a href="../how.html">How it works</a></li><li><a href="../trust.html">Trust</a></li><li><a href="https://github.com/paramp1-afk/ISP-AHMD-UNI-PARAM">Source on GitHub</a></li></ul>
+  <span class="foot__word" aria-hidden="true">LedgerLens</span>
 </div></footer>
 </body>
 </html>

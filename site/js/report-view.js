@@ -53,6 +53,13 @@ const tone = (text) => {
   return { supported: "good", contradicted: "mute", "not yet tested": "mute", serious: "bad", watch: "warn", benign: "good", independent: "good", statement: "mute" }[v] || "";
 };
 
+// the gap between claimed and backed credit, as a traffic light: under 10% green, under 30% yellow, otherwise red
+const gapTone = (head, cell) => {
+  if (!/^gap\s*%$/i.test(plain(head || "").trim())) return "";
+  const n = parseFloat(String(plain(cell)).replace(/[^\d.-]/g, ""));
+  return Number.isNaN(n) ? "" : n < 10 ? "good" : n < 30 ? "warn" : "bad";
+};
+
 export function toHtml(blocks) {
   return blocks.map((b) => {
     if (b.k === "h1") return `<h2 class="rpt-title">${escHtml(b.text)}</h2>`;
@@ -62,6 +69,6 @@ export function toHtml(blocks) {
     if (b.k === "ul") return `<ul>${b.items.map((it) => `<li>${inlineHtml(it.text)}${it.sub.length ? `<ul>${it.sub.map((x) => `<li>${inlineHtml(x)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ul>`;
     if (b.k === "ol") return `<ol>${b.items.map((x) => `<li>${inlineHtml(x)}</li>`).join("")}</ol>`;
     const wide = b.head.length > 4;
-    return `<div class="rpt-tablewrap"><table class="${wide ? "rpt-wide" : ""}"><thead><tr>${b.head.map((h) => `<th>${escHtml(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c, ci) => { const t = tone(c); return `<td${t ? ` data-tone="${t}"` : ""}${ci === 0 ? ' class="first"' : ""}>${inlineHtml(c)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+    return `<div class="rpt-tablewrap"><table class="${wide ? "rpt-wide" : ""}"><thead><tr>${b.head.map((h) => `<th>${escHtml(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c, ci) => { const t = tone(c) || gapTone(b.head[ci], c); return `<td${t ? ` data-tone="${t}"` : ""}${ci === 0 ? ' class="first"' : ""}>${inlineHtml(c)}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
   }).join("\n");
 }

@@ -1,68 +1,75 @@
 [
  {
   "id": "clean",
-  "label": "clean: nothing odd (Low)",
+  "label": "Vora Printing Works: nothing odd (Low)",
   "figures": "figures.csv",
   "evidence": "evidence.csv",
-  "instant": true
+  "instant": true,
+  "name": "Vora Printing Works"
  },
  {
   "id": "steady_manufacturer",
-  "label": "steady_manufacturer: every invoice matches (Low)",
+  "label": "Desai Auto Components: every invoice matches (Low)",
   "figures": "figures.csv",
   "evidence": "evidence.csv",
   "register": "purchase_register.csv",
   "gstr2b": "gstr2b.json",
-  "instant": true
+  "instant": true,
+  "name": "Desai Auto Components"
  },
  {
   "id": "small_gap_follow_ups",
-  "label": "small_gap_follow_ups: a few small gaps and supplier emails to send (Low)",
+  "label": "Modi Plastic Industries: a few small gaps and supplier emails to send (Low)",
   "figures": "figures.csv",
   "evidence": "evidence.csv",
   "register": "purchase_register.csv",
   "gstr2b": "gstr2b.json",
-  "instant": true
+  "instant": true,
+  "name": "Modi Plastic Industries"
  },
  {
   "id": "credit_notes_and_amendments",
-  "label": "credit_notes_and_amendments: credit notes and an amended invoice (Low)",
+  "label": "Trivedi Pharma Packaging: credit notes and an amended invoice (Low)",
   "figures": "figures.csv",
   "evidence": "evidence.csv",
   "register": "purchase_register.csv",
   "gstr2b": "gstr2b.json",
-  "instant": true
+  "instant": true,
+  "name": "Trivedi Pharma Packaging"
  },
  {
   "id": "interstate_trader",
-  "label": "interstate_trader: IGST purchases and one wrong GSTIN (Low)",
+  "label": "Kapadia Hardware Traders: IGST purchases and one wrong GSTIN (Low)",
   "figures": "figures.csv",
   "evidence": "evidence.csv",
   "register": "purchase_register.csv",
   "gstr2b": "gstr2b.json",
-  "instant": true
+  "instant": true,
+  "name": "Kapadia Hardware Traders"
  },
  {
   "id": "seasonal_retailer",
-  "label": "seasonal_retailer: a festival spike that is not a red flag (Low)",
+  "label": "Jain Fabrics Retail: a festival spike that is not a red flag (Low)",
   "figures": "figures.csv",
   "evidence": "evidence.csv",
   "register": "purchase_register.csv",
   "gstr2b": "gstr2b.json",
-  "instant": true
+  "instant": true,
+  "name": "Jain Fabrics Retail"
  },
  {
   "id": "fake_invoices",
-  "label": "fake_invoices: cancelled suppliers, nothing paid (High)",
+  "label": "Kothari Plastics: cancelled suppliers, nothing paid (High)",
   "figures": "figures.csv",
   "evidence": "evidence.csv",
   "register": "purchase_register.csv",
   "gstr2b": "gstr2b.json",
-  "reply": "sample_reply.json"
+  "reply": "sample_reply.json",
+  "name": "Kothari Plastics"
  },
  {
   "id": "fake_invoices_scanned",
-  "label": "fake_invoices again, with the invoices as photos read by OCR (High)",
+  "label": "Kothari Plastics (scanned invoices): the same case, with the invoices as photos read by OCR (High)",
   "figures": "figures.csv",
   "evidence": "evidence.csv",
   "gstr2b": "gstr2b.json",
@@ -75,38 +82,44 @@
    "SG-14.png",
    "SG-15.png"
   ],
-  "reply": "sample_reply.json"
+  "reply": "sample_reply.json",
+  "name": "Kothari Plastics (scanned invoices)"
  },
  {
   "id": "timing_gap",
-  "label": "timing_gap: suppliers filed late, gap closes (Watch, serious causes still to rule out)",
+  "label": "Shreeji Engineering Works: suppliers filed late, gap closes (Watch, serious causes still to rule out)",
   "figures": "figures.csv",
-  "evidence": "evidence.csv"
+  "evidence": "evidence.csv",
+  "name": "Shreeji Engineering Works"
  },
  {
   "id": "supplier_not_filing",
-  "label": "supplier_not_filing: real suppliers stopped filing (Watch)",
+  "label": "Bharat Valve Industries: real suppliers stopped filing (Watch)",
   "figures": "figures.csv",
-  "evidence": "evidence.csv"
+  "evidence": "evidence.csv",
+  "name": "Bharat Valve Industries"
  },
  {
   "id": "circular_trading",
-  "label": "circular_trading: related parties in a loop (High)",
+  "label": "Nirmal Steel Traders: related parties in a loop (High)",
   "figures": "figures.csv",
-  "evidence": "evidence.csv"
+  "evidence": "evidence.csv",
+  "name": "Nirmal Steel Traders"
  },
  {
   "id": "ineligible_credit",
-  "label": "ineligible_credit: cars and club fees claimed (High)",
+  "label": "Parekh Foods Pvt Ltd: cars and club fees claimed (High)",
   "figures": "figures.csv",
-  "evidence": "evidence.csv"
+  "evidence": "evidence.csv",
+  "name": "Parekh Foods Pvt Ltd"
  },
  {
   "id": "agro_mixed_signals",
-  "label": "agro_mixed_signals: two cancelled suppliers among typos, a credit note and a Busy-style register (High)",
+  "label": "Savji Agro Stores: two cancelled suppliers among typos, a credit note and a Busy-style register (High)",
   "figures": "figures.csv",
   "evidence": "evidence.csv",
   "register": "purchase_register.csv",
-  "gstr2b": "gstr2b.json"
+  "gstr2b": "gstr2b.json",
+  "name": "Savji Agro Stores"
  }
 ]

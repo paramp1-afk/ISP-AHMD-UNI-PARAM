@@ -13,6 +13,9 @@
 <script>document.documentElement.classList.add('js');</script>
 <script type="module" src="js/auth.js"></script>
 
+<style>html.gated body{visibility:hidden}</style>
+<script>document.documentElement.classList.add('gated');setTimeout(function(){if(document.documentElement.classList.contains('gated'))location.replace('club/login.html?needed=1')},10000)</script>
+<script type="module" src="js/gate.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

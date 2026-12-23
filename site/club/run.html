@@ -4,77 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run LedgerLens on your files</title>
-<meta name="description" content="Run the LedgerLens agent in your browser on any borrower’s GST files. Nothing is uploaded to a server.">
+<meta name="description" content="Run LedgerLens on borrower GST files, save case records securely to Supabase, and analyse them with the LedgerLens agent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&amp;family=Geist:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&amp;family=Geist:wght@500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="club.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="module" src="club.js"></script>
 <script type="module" src="../js/auth.js"></script>
+<style>html.gated body{visibility:hidden}</style>
+<script>document.documentElement.classList.add('gated');setTimeout(function(){if(document.documentElement.classList.contains('gated'))location.replace('login.html?needed=1')},10000)</script>
+<script type="module" src="../js/gate.js"></script>
 </head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar is-scrolled"><div class="wrap">
-  <a class="mark" href="index.html"><span class="mark__box"><img src="../img/logo.svg" alt="" width="26" height="26"></span>ledgerlens</a>
+  <a class="mark" href="index.html"><span class="mark__box"><img src="../img/logo-animated.svg" alt="" width="26" height="26"></span>LedgerLens</a>
   <nav class="links" aria-label="Pages">
-    <a href="index.html#how">how it works</a><a href="index.html#proof">trust</a><a href="lender.html">lender</a><a href="business.html">business</a>
-    <span class="who" data-who><a href="login.html">sign in</a></span>
-    <a class="btn" href="run.html">run it</a>
+    <a href="index.html#how">How it works</a><a href="index.html#proof">Trust</a><a href="lender.html">Lender</a><a href="business.html">Business</a>
+    <span class="who" data-who><a href="login.html">Sign in</a></span>
+    <a class="btn" href="run.html">Run it</a>
   </nav>
 </div></header>
 
 <main id="main" class="page"><div class="wrap">
   <div class="page__head">
-    <h1 class="display">run it on your files</h1>
+    <h1 class="display">Run it on your files</h1>
     <p>The real agent, in your browser. Add any borrower’s GST files and get the report.</p>
   </div>
 
-  <div class="note" role="note"><b>your files stay here</b><p>The matching, the checks and the invoice reading all run in this page. Nothing is uploaded. Text leaves your computer only if you press “get Claude’s second opinion”, or paste the question into claude.ai yourself.</p></div>
+  <div class="note" role="note"><b>Your original files stay on this device</b><p>LedgerLens reads the files in this page. When you are signed in and press “Run the agent”, the extracted case records — monthly figures, evidence text, supplier details and invoice fields — are saved to your private Supabase account. The original CSV, JSON and invoice photos are not uploaded or stored. If you request Claude’s second opinion, the saved case records are read by the authenticated LedgerLens backend and sent to Anthropic for that answer. You can still run the local analysis without signing in, but it will not be saved.</p></div>
 
   <form id="case" class="panel" novalidate>
-    <h2>1. the case</h2>
+    <h2>1. The case</h2>
     <div class="agent__row">
-      <div class="field"><label for="sample">start from a sample</label><select id="sample"><option value="">choose a sample case</option></select></div>
-      <div class="field"><label for="name">borrower name</label><input id="name" type="text" value="my_case" autocomplete="off"></div>
+      <div class="field"><label for="sample">Start from a sample</label><select id="sample"><option value="">Choose a sample case</option></select></div>
+      <div class="field"><label for="name">Borrower name</label><input id="name" type="text" value="My firm" autocomplete="off"></div>
     </div>
     <div class="agent__files">
-      <div class="field"><label for="f-figures">figures.csv, required</label><input id="f-figures" type="file" accept=".csv,text/csv"><small>columns: month, itc_claimed_3b, itc_available_2b, output_tax, purchases (6 months or more)</small><output id="o-figures"></output></div>
-      <div class="field"><label for="f-evidence">evidence.csv, required</label><input id="f-evidence" type="file" accept=".csv,text/csv"><small>columns: id, source, finding. Say where each finding came from.</small><output id="o-evidence"></output></div>
-      <div class="field"><label for="f-register">purchase register, optional</label><input id="f-register" type="file" accept=".csv,text/csv"><small>CSV. Tally, Busy and Zoho column names work. Save Excel as CSV first.</small><output id="o-register"></output></div>
-      <div class="field"><label for="f-gstr2b">GSTR-2B, optional, with the register or invoices</label><input id="f-gstr2b" type="file" accept=".json,application/json"><small>the JSON downloaded from the GST portal</small><output id="o-gstr2b"></output></div>
-      <div class="field"><label for="f-scans">invoice photos, optional</label><input id="f-scans" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" multiple><small>typed GST invoices as PNG or JPG, read in this page by OCR. Every doubt is listed for a person to check.</small><output id="o-scans"></output></div>
+      <div class="field"><label for="f-figures">figures.csv, required</label><input id="f-figures" type="file" accept=".csv,text/csv"><small>Columns: month, itc_claimed_3b, itc_available_2b, output_tax, purchases (6 months or more)</small><output id="o-figures"></output></div>
+      <div class="field"><label for="f-evidence">evidence.csv, required</label><input id="f-evidence" type="file" accept=".csv,text/csv"><small>Columns: id, source, finding. Say where each finding came from.</small><output id="o-evidence"></output></div>
+      <div class="field"><label for="f-register">Purchase register, optional</label><input id="f-register" type="file" accept=".csv,text/csv"><small>CSV. Tally, Busy and Zoho column names work. Save Excel as CSV first.</small><output id="o-register"></output></div>
+      <div class="field"><label for="f-gstr2b">GSTR-2B, optional, with the register or invoices</label><input id="f-gstr2b" type="file" accept=".json,application/json"><small>The JSON downloaded from the GST portal</small><output id="o-gstr2b"></output></div>
+      <div class="field"><label for="f-scans">Invoice photos, optional</label><input id="f-scans" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" multiple><small>Typed GST invoices as PNG or JPG, read in this page by OCR. Every doubt is listed for a person to check.</small><output id="o-scans"></output></div>
     </div>
-    <div class="actions"><button class="btn btn--solid" id="run" type="submit">run the agent</button><button class="btn" id="startover" type="button">start over</button></div>
+    <div class="actions"><button class="btn btn--solid" id="run" type="submit">Run the agent</button><button class="btn" id="startover" type="button">Start over</button></div>
     <p id="error" class="agent__error" role="alert" hidden></p>
     <p id="status" class="muted" role="status"></p>
   </form>
 
-  <section id="s-flags" class="panel" hidden><h2>2. what looks odd</h2><div id="flags"></div></section>
+  <section id="s-flags" class="panel" hidden><h2>2. What looks odd</h2><div id="flags"></div></section>
 
 
   <section id="s-report" class="section-gap" hidden>
-    <h2 class="visually-hidden">3. the report</h2>
+    <h2 class="visually-hidden">3. The report</h2>
     <p id="by-note" class="muted"></p>
     <div class="rating"><b id="level"></b><p id="reason"></p></div>
     <article id="report" class="agent__report"></article>
-    <div class="actions"><button class="btn btn--solid" id="download-pdf" type="button">download as PDF</button><button class="btn" id="download" type="button">download as Markdown</button></div>
+    <div class="actions"><button class="btn btn--solid" id="download-pdf" type="button">Download as PDF</button><button class="btn" id="download" type="button">Download as Markdown</button></div>
     <p id="error3" class="agent__error" role="alert" hidden></p>
   </section>
 
 <section id="s-recon" class="section-gap" hidden><div class="mailwrap">
-  <div class="head"><h2>4. the reconciliation</h2></div>
+  <div class="head"><h2>4. The reconciliation</h2></div>
   <p class="muted" id="recon-intro"></p>
   <div class="kpis" id="recon-kpis"></div>
   <div class="agent__report"><table id="recon-table"></table></div>
   <p class="muted" id="recon-more"></p>
-  <div class="actions"><button class="btn" id="recon-csv" type="button">download as CSV</button></div>
+  <div class="actions"><button class="btn" id="recon-csv" type="button">Download as CSV</button></div>
 </div></section>
 
 <section id="s-mail" class="section-gap" hidden><div class="mailwrap">
-  <div class="head"><h2>5. email the suppliers</h2></div>
+  <div class="head"><h2>5. Email the suppliers</h2></div>
   <p class="lead" id="mail-intro"></p>
   <div class="mail">
     <div class="mail__queue" id="mail-queue" aria-label="Suppliers to email"></div>
@@ -84,37 +87,37 @@
       <div class="field"><label for="mail-subject">Subject</label><input id="mail-subject" type="text" autocomplete="off"></div>
       <div class="field"><label for="mail-body">Email text, edit it if you like</label><textarea id="mail-body" rows="15"></textarea></div>
       <p class="muted" id="mail-why"></p>
-      <div class="actions"><button class="btn btn--solid" id="mail-open" type="button">open in my email app</button><button class="btn " id="mail-copy" type="button">copy the email</button><button class="btn " id="mail-done" type="button">mark as handled</button></div>
+      <div class="actions"><button class="btn btn--solid" id="mail-send" type="button">Send email now</button><button class="btn " id="mail-open" type="button">Open in my email app</button><button class="btn " id="mail-copy" type="button">Copy the email</button><button class="btn " id="mail-done" type="button">Mark as handled</button></div>
       <p id="mail-status" class="muted" role="status"></p>
     </div>
   </div>
-  <div class="field mail__list"><label for="f-mails">optional: supplier emails, a csv with gstin and email columns</label><input id="f-mails" type="file" accept=".csv,text/csv"><output id="o-mails"></output></div>
+  <div class="field mail__list"><label for="f-mails">Optional: supplier emails, a CSV with GSTIN and email columns</label><input id="f-mails" type="file" accept=".csv,text/csv"><output id="o-mails"></output></div>
 </div></section>
 
   <section id="s-ask" class="panel" hidden>
-    <h2>6. a second opinion from Claude, optional</h2>
+    <h2>6. A second opinion from Claude, optional</h2>
     <p class="muted">The report above is already complete. Ask Claude for a deeper read of the evidence, here or by hand for free.</p>
-    <div class="actions"><button class="btn btn--solid" id="auto" type="button">get Claude’s second opinion</button></div>
+    <div class="actions"><button class="btn btn--solid" id="auto" type="button">Get Claude’s second opinion</button></div>
     <p id="auto-status" class="muted" role="status"></p>
     <p id="error4" class="agent__error" role="alert" hidden></p>
-    <p class="muted">Pressing the button sends the figures and the evidence text, not your files or photos, through the LedgerLens server to Claude. It needs a signed-in account. Leave it alone for real borrower data you may not share. The free steps below send nothing until you paste.</p>
-    <h3 class="rpt-label">or do it by hand, free</h3>
+    <p class="muted">Pressing the button asks the authenticated Supabase backend to read this saved borrower’s records and send the relevant structured data to Claude. It needs a signed-in account and a configured Anthropic API key. Do not use real borrower data unless you are authorised to share it with the service. The free steps below send nothing until you paste.</p>
+    <h3 class="rpt-label">Or do it by hand, free</h3>
     <ol class="steps">
-      <li>Copy the question. <button class="btn" id="copy" type="button">copy the question</button> <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">open claude.ai</a></li>
+      <li>Copy the question. <button class="btn" id="copy" type="button">Copy the question</button> <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open claude.ai</a></li>
       <li>In claude.ai start a new chat and paste it as one message. The free plan works.</li>
       <li>Copy Claude’s whole reply and paste it below.</li>
     </ol>
     <label for="prompt" class="visually-hidden">The question for Claude</label>
     <textarea id="prompt" class="agent__box" rows="6" readonly></textarea>
-    <div class="field"><label for="reply">claude’s reply</label><textarea id="reply" class="agent__box" rows="8" placeholder='{"evidence_origins": ...}'></textarea></div>
-    <div class="actions"><button class="btn btn--solid" id="finish" type="button">finish the report</button><button class="btn" id="sample-reply" type="button" hidden>paste the sample reply</button></div>
+    <div class="field"><label for="reply">Claude’s reply</label><textarea id="reply" class="agent__box" rows="8" placeholder='{"evidence_origins": ...}'></textarea></div>
+    <div class="actions"><button class="btn btn--solid" id="finish" type="button">Finish the report</button><button class="btn" id="sample-reply" type="button" hidden>Paste the sample reply</button></div>
     <p id="error2" class="agent__error" role="alert" hidden></p>
   </section>
 </div></main>
 
 <footer class="foot"><div class="wrap">
   <p>Student prototype, synthetic data, not advice. By Devanshu Dadia, Dhwanan Rathod, Raghav Agarawal and Param Patel.</p>
-  <ul><li><a href="../index.html">classic site</a></li><li><a href="../how.html">how it works</a></li><li><a href="../trust.html">trust</a></li><li><a href="https://github.com/paramp1-afk/ISP-AHMD-UNI-PARAM">source on GitHub</a></li></ul>
+  <ul><li><a href="../index.html">Classic site</a></li><li><a href="../how.html">How it works</a></li><li><a href="../trust.html">Trust</a></li><li><a href="https://github.com/paramp1-afk/ISP-AHMD-UNI-PARAM">Source on GitHub</a></li></ul>
 </div></footer>
 <script type="module" src="../js/agent-ui.js"></script>
 </body>

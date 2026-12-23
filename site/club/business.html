@@ -7,55 +7,58 @@
 <meta name="description" content="Reconcile a purchase register against GSTR-2B, review supplier emails and approve them. Nothing leaves your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&amp;family=Geist:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&amp;family=Geist:wght@500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="club.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="module" src="club.js"></script>
 <script type="module" src="frame.js"></script>
 <script type="module" src="../js/auth.js"></script>
+<style>html.gated body{visibility:hidden}</style>
+<script>document.documentElement.classList.add('gated');setTimeout(function(){if(document.documentElement.classList.contains('gated'))location.replace('login.html?needed=1')},10000)</script>
+<script type="module" src="../js/gate.js"></script>
 </head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar is-scrolled"><div class="wrap">
-  <a class="mark" href="index.html"><span class="mark__box"><img src="../img/logo.svg" alt="" width="26" height="26"></span>ledgerlens</a>
+  <a class="mark" href="index.html"><span class="mark__box"><img src="../img/logo-animated.svg" alt="" width="26" height="26"></span>LedgerLens</a>
   <nav class="links" aria-label="Pages">
-    <a href="index.html#how">how it works</a><a href="index.html#proof">trust</a><a href="lender.html">lender</a><a href="business.html" aria-current="page">business</a>
-    <span class="who" data-who><a href="login.html">sign in</a></span>
-    <a class="btn" href="run.html">run it</a>
+    <a href="index.html#how">How it works</a><a href="index.html#proof">Trust</a><a href="lender.html">Lender</a><a href="business.html" aria-current="page">Business</a>
+    <span class="who" data-who><a href="login.html">Sign in</a></span>
+    <a class="btn" href="run.html">Run it</a>
   </nav>
 </div></header>
 
 <main id="main" class="page"><div class="wrap">
   <div class="page__head">
-    <h1 class="display">business view</h1>
+    <h1 class="display">Business view</h1>
     <p>Reconcile your purchase register against GSTR-2B, then review the email to each supplier before it goes.</p>
-    <div class="actions" style="margin-top:var(--s-5)"><a class="btn btn--solid" id="full" href="../../prototype-business/index.html">open full screen</a><a class="btn" href="lender.html">lender view</a></div>
+    <div class="actions" style="margin-top:var(--s-5)"><a class="btn btn--solid" id="full" href="../prototype-business/index.html">Open full screen</a><a class="btn btn--solid" href="../prototype-business/index.html?demo=clean#suppliers">Supplier emails</a><a class="btn" href="lender.html">Lender view</a></div>
   </div>
 
-  <div class="note" role="note"><b>supplier emails</b><p>For every mismatch the agent drafts an email to the supplier. Press “use sample files”, then “run reconciliation”, then open step 3, Suppliers. There you pick Polite, Firm or Last warning, read the email, edit it, add a missing address and approve it. In this prototype approved emails are logged, never sent. The “run it” page has the same three tones for any files you add.</p></div>
+  <div class="note" role="note"><b>Supplier emails</b><p>For every mismatch the agent drafts an email to the supplier. Press “use sample files”, then “run reconciliation”, then open step 3, Suppliers. There you pick Polite, Firm or Last warning, read the email, edit it, add a missing address and approve it. When you are signed in and email sending is set up on the server, approving sends the email for real; otherwise it is only logged. The “Run it” page has the same three tones for any files you add.</p></div>
 
   <div class="chips" role="group" aria-label="Pick a sample company">
-    <button type="button" class="chip" data-frame-src="../../prototype-business/index.html?demo=clean" aria-pressed="true">Navrang Textiles, a calm month</button>
-    <button type="button" class="chip" data-frame-src="../../prototype-business/index.html?demo=trap" aria-pressed="false">Sabarmati Foods, name traps</button>
-    <button type="button" class="chip" data-frame-src="../../prototype-business/index.html?demo=late" aria-pressed="false">Kutch Engineering, a supplier always late</button>
-    <button type="button" class="chip" data-frame-src="../../prototype-business/index.html?demo=inter" aria-pressed="false">Rajkot Auto Components, interstate</button>
-    <button type="button" class="chip" data-frame-src="../../prototype-business/index.html" aria-pressed="false">Shah Industries, 369 invoices</button>
+    <button type="button" class="chip" data-frame-src="../prototype-business/index.html?demo=clean" aria-pressed="true">Navrang Textiles, a calm month</button>
+    <button type="button" class="chip" data-frame-src="../prototype-business/index.html?demo=trap" aria-pressed="false">Sabarmati Foods, name traps</button>
+    <button type="button" class="chip" data-frame-src="../prototype-business/index.html?demo=late" aria-pressed="false">Kutch Engineering, a supplier always late</button>
+    <button type="button" class="chip" data-frame-src="../prototype-business/index.html?demo=inter" aria-pressed="false">Rajkot Auto Components, interstate</button>
+    <button type="button" class="chip" data-frame-src="../prototype-business/index.html" aria-pressed="false">Shah Industries, 369 invoices</button>
   </div>
-  <div class="frame"><iframe id="biz" src="../../prototype-business/index.html?demo=clean" title="LedgerLens business version" loading="lazy"></iframe></div>
+  <div class="frame"><iframe id="biz" src="../prototype-business/index.html?demo=clean" title="LedgerLens business version" loading="lazy"></iframe></div>
 
   <section class="section-gap" aria-labelledby="files-h">
-    <h2 id="files-h" class="display" style="font-size:var(--t-title)">test it with real files</h2>
+    <h2 id="files-h" class="display" style="font-size:var(--t-title)">Test it with real files</h2>
     <p class="muted" style="margin-top:var(--s-4);max-width:56ch">Download a company’s two files, then drop the CSV on <b>purchase register</b> and the JSON on <b>GSTR-2B</b> inside the view above. The company switches to match the file.</p>
     <div class="rpt-tablewrap" style="margin-top:var(--s-5)"><table class="rpt-wide agent__table">
-      <thead><tr><th>business</th><th>what is inside</th><th>purchase register</th><th>from the GST portal</th></tr></thead>
+      <thead><tr><th>Business</th><th>What is inside</th><th>Purchase register</th><th>From the GST portal</th></tr></thead>
       <tbody>
-        <tr><td class="first">Navrang Textiles LLP<br><span class="muted">24AAFFN4410C1ZY</span></td><td>42 invoices. A calm month: two late, one short.</td><td><a class="link" href="../samples/purchase_register_navrang_nov2026.csv" download>register file, csv</a></td><td><a class="link" href="../samples/GSTR2B_24AAFFN4410C1ZY_112026.json" download>portal file, json</a></td></tr>
-        <tr><td class="first">Sabarmati Foods Pvt Ltd<br><span class="muted">24AABCS7731D1ZN</span></td><td>26 invoices. Same-name suppliers and GSTIN traps.</td><td><a class="link" href="../samples/purchase_register_sabarmati_nov2026.csv" download>register file, csv</a></td><td><a class="link" href="../samples/GSTR2B_24AABCS7731D1ZN_112026.json" download>portal file, json</a></td></tr>
-        <tr><td class="first">Kutch Engineering<br><span class="muted">24AAGCK2290E1ZS</span></td><td>86 invoices. A supplier late five months running, five amounts short.</td><td><a class="link" href="../samples/purchase_register_kutch_nov2026.csv" download>register file, csv</a></td><td><a class="link" href="../samples/GSTR2B_24AAGCK2290E1ZS_112026.json" download>portal file, json</a></td></tr>
-        <tr><td class="first">Rajkot Auto Components<br><span class="muted">24AAHCR3315F1ZQ</span></td><td>65 invoices. Interstate buying, two credit notes, a duplicate.</td><td><a class="link" href="../samples/purchase_register_rajkot_nov2026.csv" download>register file, csv</a></td><td><a class="link" href="../samples/GSTR2B_24AAHCR3315F1ZQ_112026.json" download>portal file, json</a></td></tr>
-        <tr><td class="first">Shah Industries Pvt Ltd<br><span class="muted">24AAACS4821K1ZG</span></td><td>369 invoices. A full month with every case.</td><td><a class="link" href="../samples/purchase_register_shah_nov2026.csv" download>register file, csv</a></td><td><a class="link" href="../samples/GSTR2B_24AAACS4821K1ZG_112026.json" download>portal file, json</a></td></tr>
+        <tr><td class="first">Navrang Textiles LLP<br><span class="muted">24AAFFN4410C1ZY</span></td><td>42 invoices. A calm month: two late, one short.</td><td><a class="link" href="../samples/purchase_register_navrang_nov2026.csv" download>Register file, CSV</a></td><td><a class="link" href="../samples/GSTR2B_24AAFFN4410C1ZY_112026.json" download>Portal file, JSON</a></td></tr>
+        <tr><td class="first">Sabarmati Foods Pvt Ltd<br><span class="muted">24AABCS7731D1ZN</span></td><td>26 invoices. Same-name suppliers and GSTIN traps.</td><td><a class="link" href="../samples/purchase_register_sabarmati_nov2026.csv" download>Register file, CSV</a></td><td><a class="link" href="../samples/GSTR2B_24AABCS7731D1ZN_112026.json" download>Portal file, JSON</a></td></tr>
+        <tr><td class="first">Kutch Engineering<br><span class="muted">24AAGCK2290E1ZS</span></td><td>86 invoices. A supplier late five months running, five amounts short.</td><td><a class="link" href="../samples/purchase_register_kutch_nov2026.csv" download>Register file, CSV</a></td><td><a class="link" href="../samples/GSTR2B_24AAGCK2290E1ZS_112026.json" download>Portal file, JSON</a></td></tr>
+        <tr><td class="first">Rajkot Auto Components<br><span class="muted">24AAHCR3315F1ZQ</span></td><td>65 invoices. Interstate buying, two credit notes, a duplicate.</td><td><a class="link" href="../samples/purchase_register_rajkot_nov2026.csv" download>Register file, CSV</a></td><td><a class="link" href="../samples/GSTR2B_24AAHCR3315F1ZQ_112026.json" download>Portal file, JSON</a></td></tr>
+        <tr><td class="first">Shah Industries Pvt Ltd<br><span class="muted">24AAACS4821K1ZG</span></td><td>369 invoices. A full month with every case.</td><td><a class="link" href="../samples/purchase_register_shah_nov2026.csv" download>Register file, CSV</a></td><td><a class="link" href="../samples/GSTR2B_24AAACS4821K1ZG_112026.json" download>Portal file, JSON</a></td></tr>
       </tbody>
     </table></div>
     <p class="muted" style="margin-top:var(--s-4)">Made-up businesses and GSTINs, return period November 2026. The register uses common Tally column names; the JSON follows the GST portal’s GSTR-2B layout.</p>
@@ -64,7 +67,7 @@
 
 <footer class="foot"><div class="wrap">
   <p>Student prototype, synthetic data, not advice. By Devanshu Dadia, Dhwanan Rathod, Raghav Agarawal and Param Patel.</p>
-  <ul><li><a href="../index.html">classic site</a></li><li><a href="../how.html">how it works</a></li><li><a href="../trust.html">trust</a></li><li><a href="https://github.com/paramp1-afk/ISP-AHMD-UNI-PARAM">source on GitHub</a></li></ul>
+  <ul><li><a href="../index.html">Classic site</a></li><li><a href="../how.html">How it works</a></li><li><a href="../trust.html">Trust</a></li><li><a href="https://github.com/paramp1-afk/ISP-AHMD-UNI-PARAM">Source on GitHub</a></li></ul>
 </div></footer>
 </body>
 </html>

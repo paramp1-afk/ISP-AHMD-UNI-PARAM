@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LedgerLens logo">
-  <rect width="64" height="64" rx="14" fill="#0e0c18"/>
-  <g fill="none" stroke-linecap="round">
-    <circle cx="27" cy="27" r="16" stroke="#f4f1f8" stroke-width="4"/>
-    <path d="M19 21.5h16M19 33h13" stroke="#cfcadb" stroke-width="3.2"/>
-    <path d="M19 27.25h12" stroke="#f5a64c" stroke-width="3.6"/>
-    <path d="M39 39l11.5 11.5" stroke="#f4f1f8" stroke-width="5.5"/>
-  </g>
+  <rect x="26" y="4" width="34" height="34" rx="10" fill="#94591f"/>
+  <rect x="15" y="15" width="34" height="34" rx="10" fill="#e0a24f" fill-opacity=".88"/>
+  <rect x="4" y="26" width="34" height="34" rx="10" fill="#ffe3ac" fill-opacity=".9"/>
 </svg>

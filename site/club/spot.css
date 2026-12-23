@@ -1,0 +1,70 @@
+/* Spot the fake (spot.js): one quiet pill in the corner; the game opens over the page */
+.spot__open { position: fixed; right: var(--s-5); bottom: var(--s-5); z-index: 45; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-2); border-radius: 999px; background: color-mix(in oklab, var(--night) 88%, transparent); backdrop-filter: blur(12px); color: var(--ink); font-size: var(--t-sm); cursor: pointer; transition: border-color 240ms var(--ease); }
+.spot__open::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brass); }
+.spot__open:hover { border-color: var(--brass); }
+.spot { width: min(960px, calc(100vw - 2 * var(--s-5))); max-width: none; max-height: calc(100dvh - 2 * var(--s-5)); padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line-2); border-radius: 16px; background: var(--void); color: var(--ink); box-shadow: 0 40px 120px oklch(0% 0 0 / 0.8); }
+.spot[open] { animation: rise 420ms var(--ease) both; }
+.spot::backdrop { background: oklch(0% 0 0 / 0.72); backdrop-filter: blur(6px); }
+:root:has(.spot[open]) { overflow: hidden; }
+.spot__in { position: relative; padding: var(--s-6); }
+.spot h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
+.spot .lead { color: var(--ink-2); font-size: var(--t-lead); }
+.spot__close { position: absolute; right: var(--s-3); top: var(--s-3); z-index: 1; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.spot__close:hover { color: var(--ink); background: var(--smoke); }
+.spot__head { display: grid; gap: var(--s-2); padding-right: var(--s-6); }
+.spot__bar { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-5); }
+.spot__dots { display: flex; gap: 6px; }
+.spot__dots i { width: 14px; height: 14px; border: 1px solid var(--line-2); border-radius: 3px; }
+.spot__dots .is-now { border-color: var(--brass); }
+.spot__dots .is-won { border-color: var(--brass); background: var(--brass); }
+.spot__dots .is-lost { border-color: var(--alert); background: repeating-linear-gradient(135deg, var(--alert) 0 1.5px, transparent 1.5px 4px); }
+.spot__clock { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: clip; }
+.spot__clock i { display: block; height: 100%; background: linear-gradient(90deg, var(--brass-deep), var(--brass-hi)); transform-origin: left center; }
+.spot__clock.is-low i { background: var(--alert); }
+.spot__secs { min-width: 2.2em; text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.spot__table { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-5); perspective: 1400px; }
+.spot__card { position: relative; display: grid; align-content: start; width: 100%; min-height: 352px; padding: var(--s-5); border: 1px solid var(--line-2); border-radius: 10px; background: linear-gradient(160deg, var(--smoke), var(--night)); color: var(--ink); text-align: left; transition: border-color 200ms var(--ease), transform 300ms var(--ease), opacity 300ms var(--ease); animation: deal 520ms var(--ease) both; }
+.spot__card + .spot__card { animation-delay: 90ms; }
+button.spot__card { cursor: pointer; }
+button.spot__card:not(:disabled):hover { border-color: var(--brass); transform: translateY(-4px); }
+.spot__card:disabled { color: var(--ink); cursor: default; }
+.spot__card--back { place-content: center; }
+.spot__card--back img { width: clamp(56px, 9vw, 112px); opacity: 0.85; }
+@keyframes deal { from { opacity: 0; transform: rotateY(70deg); } }
+.spot__name { padding-bottom: var(--s-3); margin-bottom: var(--s-2); border-bottom: 1px solid var(--line); font: 700 1.3rem/1.2 var(--font-display); }
+.spot__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); padding: 7px var(--s-2); border-radius: 4px; font-variant-numeric: tabular-nums; }
+.spot__row small { color: var(--muted); font-size: var(--t-sm); }
+.spot__row b { font-weight: 500; }
+.spot__row--total { margin-top: var(--s-2); }
+.spot__row--total b { font: 800 1.35rem/1 var(--font-display); }
+.spot__card.is-fake { border-color: var(--alert); }
+.spot__card.is-real { opacity: 0.6; }
+.spot__row.is-bad { background: color-mix(in oklab, var(--alert) 22%, transparent); }
+.spot__row.is-bad b, .spot__row.is-bad small { color: var(--ink); }
+.spot__stamp { position: absolute; right: var(--s-4); top: var(--s-4); padding: 3px 12px; border: 2px solid var(--brass); border-radius: 4px; background: var(--night); color: var(--brass); font: 800 1.1rem/1.3 var(--font-display); transform: rotate(6deg); animation: stamp 320ms var(--ease) both; }
+.is-fake .spot__stamp { border-color: var(--alert); color: var(--alert); }
+@keyframes stamp { from { opacity: 0; transform: rotate(6deg) scale(1.8); } }
+.spot__foot { scroll-margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: var(--s-5); min-height: 104px; margin-top: var(--s-5); }
+.spot__say { max-width: 56ch; color: var(--ink-2); }
+.spot__title { font: 800 1.6rem/1.2 var(--font-display); color: var(--ink); }
+.spot__title.is-won { color: var(--brass); } .spot__title.is-lost { color: var(--alert); }
+.spot__agent { color: var(--brass); }
+.spot__go { flex: none; border: 0; padding-inline: 26px; cursor: pointer; white-space: nowrap; }
+@media (max-width: 639px) {
+  .spot__open { right: var(--s-4); bottom: var(--s-4); }
+  .spot { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+  .spot__in { padding: var(--s-4); }
+  .spot__bar { margin-top: var(--s-4); }
+  .spot__table { gap: var(--s-3); margin-top: var(--s-4); }
+  .spot__card { min-height: 404px; padding: var(--s-3); }
+  .spot__name { font-size: 1.05rem; }
+  .spot__row { display: grid; gap: 0; padding: 4px 6px; }
+  .spot__row small { font-size: 0.8125rem; line-height: 1.3; }
+  .spot__row b { font-size: 0.875rem; line-height: 1.4; }
+  .spot__row--total b { font-size: 1.15rem; }
+  .spot__stamp { top: -16px; right: 6px; font-size: 0.95rem; }
+  .spot__row b { letter-spacing: -0.02em; }
+  .spot__foot { flex-direction: column; align-items: stretch; min-height: 200px; justify-content: start; gap: var(--s-4); }
+  .spot__go { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .spot[open], .spot__card, .spot__stamp { animation: none; transition: none; } button.spot__card:not(:disabled):hover { transform: none; } }

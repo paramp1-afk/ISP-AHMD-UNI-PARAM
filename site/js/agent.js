@@ -594,7 +594,7 @@ export function renderReport(name, months, flags, evidence, rating, analysis, sc
  * or the question to paste into claude.ai.
  */
 export function prepare(inputs) {
-  const name = (inputs.name || "").trim() || "uploaded_case";
+  const name = (inputs.name || "").trim() || "Uploaded case";
   if (!inputs.figures) throw new AgentError("figures.csv is needed: the monthly GST figures.");
   if (!inputs.evidence) throw new AgentError("evidence.csv is needed: what is known about the borrower, with its source.");
   const months = loadFigures(inputs.figures);

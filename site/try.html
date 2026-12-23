@@ -14,6 +14,9 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="js/auth.js"></script>
 
+<style>html.gated body{visibility:hidden}</style>
+<script>document.documentElement.classList.add('gated');setTimeout(function(){if(document.documentElement.classList.contains('gated'))location.replace('club/login.html?needed=1')},10000)</script>
+<script type="module" src="js/gate.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
