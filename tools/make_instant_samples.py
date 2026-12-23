@@ -8,7 +8,14 @@ import json
 from pathlib import Path
 
 OUT = Path("site/samples/agent")
-BUYER = "24AABCS5521K1ZP"
+# One made-up borrower GSTIN per case: the site saves cases by GSTIN, so a shared one mixes the companies together.
+BUYERS = {
+    "steady_manufacturer": "24DDDCD1201D1Z1",
+    "small_gap_follow_ups": "24MMMCM1202M1Z2",
+    "credit_notes_and_amendments": "24TTTCT1203T1Z3",
+    "interstate_trader": "24KKKCK1204K1Z4",
+    "seasonal_retailer": "24JJJCJ1205J1Z5",
+}
 
 
 def gst(inv_tax, interstate):
@@ -54,7 +61,7 @@ def build(case, suppliers, invoices, credit_notes=(), figures=None, evidence=Non
     d.mkdir(parents=True, exist_ok=True)
     with open(d / "purchase_register.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(["supplier_name", "gstin", "invoice_no", "invoice_date", "taxable_value", "tax_amount"]); w.writerows(reg)
-    (d / "gstr2b.json").write_text(json.dumps({"data": {"gstin": BUYER, "rtnprd": "032026", "docdata": docdata}}, indent=1), encoding="utf-8")
+    (d / "gstr2b.json").write_text(json.dumps({"data": {"gstin": BUYERS[case], "rtnprd": "032026", "docdata": docdata}}, indent=1), encoding="utf-8")
     fig = [(m, *vals) for m, vals in zip(["2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03"], figures(claimed))]
     with open(d / "figures.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(["month", "itc_claimed_3b", "itc_available_2b", "output_tax", "purchases"]); w.writerows(fig)
